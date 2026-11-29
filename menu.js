@@ -6,9 +6,13 @@ if(published)document.documentElement.dataset.menuPublicBooted='true';
 let mode=published?'web':EduvizeOutputModes.mode();
 let publication=null,publicationSignal=null,publicationRun=0,outputRuntime=null;
 const ownedViewport=published&&window.frameElement?.dataset.eduMenuViewport==='1';
+function embeddedKiosk(){
+ if(!published||window.parent===window)return false;
+ try{return !!window.parent.EduvizeKioskCanonicalRuntime?.embeddedPresentationFor(window);}catch{return false;}
+}
 let viewportFrame=null,viewportHost=null;
 document.documentElement.dataset.outputMode=mode;
-let canteen=p.get('canteen')||'11592',provider=p.get('provider')||'strava',presentation=p.get('presentation')||(p.get('days')==='1'?'day':'overview'),days=presentation==='day'?1:Math.max(2,Math.min(10,Number(p.get('days'))||5)),showAllergens=p.get('allergens')!=='0';
+let canteen=p.get('canteen')||'',provider=p.get('provider')||'strava',presentation='overview',days=p.get('presentation')==='day'?1:Math.max(1,Math.min(10,Number(p.get('days'))||5)),showAllergens=p.get('allergens')!=='0';
 let data=null,signature='',pending=false,anchor='',timer=null;
 // The public template is inert until verified content and presentation can be committed together.
 let publicationStyles=null;
@@ -47,51 +51,9 @@ function waitForPublicationStyles(){
  }
  return publicationStyles;
 }
-const make=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;return el;};
-const dateLabel=date=>new Intl.DateTimeFormat('cs-CZ',{weekday:'long',day:'numeric',month:'long'}).format(new Date(date+'T12:00:00'));
-function title(date,index){
- const today=data.today||new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Prague'}).format(new Date());
- const tomorrow=new Date(today+'T12:00:00Z');tomorrow.setUTCDate(tomorrow.getUTCDate()+1);
- return date===today?'Dnes na talíři':date===tomorrow.toISOString().slice(0,10)?'Zítra na talíři':index===0?'Nejbližší nabídka':dateLabel(date).split(' ')[0];
-}
-function mealChoiceKey(meal){return meal.type+'\u0000'+(['breakfast','snack','dinner'].includes(meal.type)?(meal.sourceGroup||meal.group)+'\u0000':'')+meal.name.normalize('NFC').replace(/\s+/g,' ').trim().toLocaleLowerCase('cs');}
-function mealVariantLabel(value){return value?(/^[0-9]+$/.test(value)?'menu '+value:value):'bez označení menu';}
-function mergeIdenticalMeals(meals){
- const buckets=new Map();
- for(const meal of meals){const key=mealChoiceKey(meal);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(meal);}
- return [...buckets.values()].map(rows=>{
-  if(rows.length===1)return rows[0];
-  const variants=[...new Set(rows.map(m=>m.variant||''))],notes=new Map();
-  for(const row of rows){
-   const key=JSON.stringify([row.allergenText,row.allergenTitle,row.allergenScope||'',!!row.sharedAllergens]);
-   if(!notes.has(key))notes.set(key,{text:row.allergenText,title:row.allergenTitle,variants:new Set()});
-   notes.get(key).variants.add(row.variant||'');
-  }
-  const list=[...notes.values()],label=note=>[...note.variants].map(mealVariantLabel).join(', ');
-  return {...rows[0],variant:variants.length===1?variants[0]:'',
-   name:rows[0].name+(variants.length>1?' ('+variants.map(mealVariantLabel).join(', ')+')':''),
-   allergenText:list.length===1?list[0].text:list.map(n=>label(n)+': '+n.text).join(' · '),
-   allergenTitle:list.length===1?list[0].title:list.map(n=>label(n)+': '+(n.title||'neuvedeny')).join(' · '),
-   variantDetails:rows.map(m=>({variant:m.variant||'',sourceGroup:m.sourceGroup||m.group,allergenScope:m.allergenScope,allergens:m.allergens}))};
- });
-}
-function allDays(){return data.days.slice(0,days).map((day,index)=>{
- const records=day.meals.flatMap(meal=>EduvizeMeals.expand(meal)),groups=[];
- // Keep every distinct dish; merge repeated labels only within this day and course.
- for(const kind of ['breakfast','soup','lunch','snack','dinner','other','drinks']){
-  let meals=records.filter(m=>kind==='other'?['fruit','vegetables','dessert','other'].includes(m.type):m.type===kind);
-  if(!meals.length)continue;
-  const choices=new Set(meals.map(m=>m.variant?'variant:'+m.variant:mealChoiceKey(m))).size;
-  meals=mergeIdenticalMeals(meals.map(m=>{
-   const codes=[...new Set((m.allergens||'').match(/\b\d{1,2}(?=\s*(?:-|,|$))/g)||[])].map(Number).join(', ');
-   const scope=m.allergenScope==='menu'?'celého menu':m.allergenScope==='section'?'hlavního chodu a doplňků':m.sharedAllergens?'celého doplňku':'';
-   return {...m,allergenText:codes?'Alergeny'+(scope?' '+scope:'')+': '+codes:'Alergeny'+(scope?' '+scope:'')+' neuvedeny',allergenTitle:m.allergens};
-  }));
-  if(kind==='other'&&meals.every(m=>!m.variantDetails&&m.sharedAllergens&&m.allergenText===meals[0].allergenText&&m.allergenTitle===meals[0].allergenTitle&&m.variant===meals[0].variant&&m.sourceGroup===meals[0].sourceGroup))meals=[{...meals[0],name:meals.map(m=>m.name).join(', ')}];
-  groups.push({kind,label:kind==='lunch'?'Hlavní jídla'+(choices>1?' · výběr z '+choices+' menu':''):kind==='other'?'Doplněk':EduvizeMeals.labels[kind],meals});
- }
- return {date:day.date,title:title(day.date,index),dateLabel:dateLabel(day.date),groups};
-});}
+const sentenceStart=text=>text==null?'':String(text).replace(/^(\s*)(\p{L})/u,(_,space,letter)=>space+letter.toLocaleUpperCase('cs'));
+const make=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=sentenceStart(text);if(cls)el.className=cls;return el;};
+function allDays(){return data.days.slice(0,days).map((day,index)=>EduvizeMealPresentation.prepareDay(day,index,data.today));}
 function geometry(){
  const fixed=published&&window.EduvizePublishedOutput?.metrics.geometry;
  const width=fixed?.width||innerWidth,height=fixed?.height||innerHeight;
@@ -104,6 +66,11 @@ function geometry(){
  document.documentElement.style.setProperty('--menu-gap',profile.gap+'px');
  document.documentElement.style.setProperty('--meal-gap',profile.gap+'px');
  document.documentElement.style.setProperty('--meal-body',profile.body+'px');
+ if(mode==='nsp'&&height>width){
+  if(profile.first>=2){profile.first=2;profile.later=2;profile.stacked=true;}
+  profile.horizontal=false;
+ }
+ else if(mode==='kiosk'&&profile.first>=2)profile.horizontal=true;
  document.documentElement.dataset.mealHorizontal=String(profile.horizontal);
  document.documentElement.dataset.mealWide=String(profile.horizontal&&g.width>=1500);
  document.documentElement.dataset.mealCompact=String(mode!=='web'&&(g.ratio>=2.7||g.width<=1200&&g.height<=720));
@@ -112,13 +79,17 @@ function geometry(){
 function render(){
  if(viewportFrame||published&&!$('menu-app'))return;
  if(!data)return;clearInterval(timer);const profile=geometry(),selected=allDays(),host=$('menu-content');
+ if(mode==='kiosk'&&document.documentElement.dataset.kioskHeader==='dark'&&profile.horizontal===false&&innerWidth>=2400&&innerHeight>=1100){profile.first=4;profile.later=4;}
  $('menu-title').textContent='Jídelníček';$('menu-subtitle').textContent=p.get('name')||(provider==='icanteen'&&canteen.startsWith('https://')?'Jídelna iCanteen':'Jídelna '+canteen);
 
  if(!selected.length){host.replaceChildren(make('p','Jídelna zatím nezveřejnila jídelníček pro následující dny.','menu-empty'));return;}
  const options={paths:EduvizeMeals.paths,allergens:showAllergens,horizontal:profile.horizontal};
+ const stacked=profile.stacked===true||mode!=='web'&&profile.first>=2&&profile.horizontal;
+ if(mode==='nsp'&&profile.first>=2)profile.later=Math.min(profile.later,profile.first);
+ function draw(target,group){const board=EduvizeMealBoard.render(target,group,options);board.classList.toggle('menu-two-day-stack',stacked&&group.length===2);return board;}
  if(mode==='web'){
   host.replaceChildren();host.className='';
-  for(const group of EduvizeMealBoard.pages(selected,profile.first,profile.later))EduvizeMealBoard.render(host,group,options);
+  for(const group of EduvizeMealBoard.pages(selected,profile.first,profile.later))draw(host,group);
   return;
  }
  // Reserve a real pager row before testing full-day cards at their actual dimensions.
@@ -126,18 +97,26 @@ function render(){
  const navProbe=make('nav','','edu-pagination'),navButton=make('button','← Předchozí','edu-pagination-button');navButton.hidden=readOnly;navProbe.append(navButton);host.append(navProbe);const navHeight=navProbe.getBoundingClientRect().height;navProbe.remove();
  const available=Math.max(70,host.clientHeight-navHeight-20);
  const probe=make('div','','menu-measure');probe.style.height=available+'px';host.append(probe);
- function fits(group,size){probe.replaceChildren();probe.style.setProperty('--meal-body',size+'px');EduvizeMealBoard.render(probe,group,options);return [...probe.querySelectorAll('.edu-meal-day-body')].every(n=>n.scrollHeight<=n.clientHeight+1)&&[...probe.querySelectorAll('.edu-meal-day')].every(n=>n.scrollHeight<=n.clientHeight+1);}
+ function fits(group,size){probe.replaceChildren();probe.style.setProperty('--meal-body',size+'px');draw(probe,group);return [...probe.querySelectorAll('.edu-meal-day-body')].every(n=>n.scrollHeight<=n.clientHeight+1)&&[...probe.querySelectorAll('.edu-meal-day')].every(n=>n.scrollHeight<=n.clientHeight+1);}
  const spreads=[];let start=0;const savedAnchor=anchor;let currentPage=0;
  while(start<selected.length){
   let count=Math.min(start===0?profile.first:profile.later,selected.length-start);
-  while(count>1&&!fits(selected.slice(start,start+count),profile.body*(count>=3?.86:1)))count--;
-  const group=selected.slice(start,start+count);let size=profile.body*(count>=3?.86:1);
+  let size=profile.body*(count>=3?.86:1);
+  while(count>1){
+   const candidate=selected.slice(start,start+count);
+   size=profile.body*(count>=3?.86:1);
+   while(size>14&&!fits(candidate,size))size=Math.max(14,size-1);
+   if(fits(candidate,size))break;
+   count--;
+  }
+  const group=selected.slice(start,start+count);
+  size=profile.body*(count>=3?.86:1);
   while(size>14&&!fits(group,size))size=Math.max(14,size-1);
   spreads.push({days:group,size});start+=count;
  }
  probe.remove();
  // Shared pager preserves manual interaction; restore the day anchor after reflow.
- EduvizePagedPanel.mount(host,spreads,{key:provider+':'+canteen+':'+presentation+':'+days,fit:false,render:(sheet,page)=>{sheet.style.setProperty('--meal-body',page.size+'px');EduvizeMealBoard.render(sheet,page.days,options);},onPageChange:i=>{currentPage=i;anchor=spreads[i]?.days[0].date||'';}});
+ EduvizePagedPanel.mount(host,spreads,{key:provider+':'+canteen+':'+presentation+':'+days,fit:false,render:(sheet,page)=>{sheet.style.setProperty('--meal-body',page.size+'px');draw(sheet,page.days);},onPageChange:i=>{currentPage=i;anchor=spreads[i]?.days[0].date||'';}});
  const nav=host.querySelector('.edu-pagination');
  if(readOnly)for(const button of nav.querySelectorAll('button'))button.hidden=true;
  const target=spreads.findIndex(page=>page.days.some(day=>day.date===savedAnchor));
@@ -161,7 +140,8 @@ async function load(){
   $('message').textContent=result.stale?result.warning:'';$('message').hidden=!result.stale;
   const next=JSON.stringify([result.days,result.today]);data=result;
   const changed=next!==signature;signature=next;
-  const sourceLabel=provider==='icanteen'&&canteen.startsWith('https://')?'iCanteen':(provider==='strava'?'Strava.cz':'iCanteen')+' · jídelna '+canteen;
+  const providerLabel={strava:'Strava.cz',icanteen:'iCanteen',ejidelnicek:'e-Jídelníček'}[provider]||'Jídelníček';
+  const sourceLabel=provider==='icanteen'&&canteen.startsWith('https://')?providerLabel:providerLabel+' · jídelna '+canteen;
   const link=make('a','Zdroj: '+sourceLabel);if(!published||EduvizeOutputModes.isInteractive()){link.href=data.source;link.target='_self';}else{link.setAttribute('aria-disabled','true');link.tabIndex=-1;}$('menu-source').replaceChildren(link,make('span',' · Aktualizováno '+new Intl.DateTimeFormat('cs-CZ',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Prague'}).format(new Date(data.updated*1000))));
   if(changed||published&&!document.documentElement.dataset.menuPublicReady)render();
   if(published){updateHeaderDate();EduvizeOutputHeader.update();publicationState('ready');}
@@ -205,7 +185,7 @@ function clearPublication(){
  removePublicationMarkup();publicationState('error','Tento výstup není dostupný.');
 }
 function validPublishedMenuSource(provider,source){
- if(!['strava','icanteen'].includes(provider)||typeof source!=='string')return false;
+ if(!['strava','icanteen','ejidelnicek'].includes(provider)||typeof source!=='string')return false;
  if(/^[0-9]{4,6}$/.test(source))return true;
  if(provider!=='icanteen'||source.length>250)return false;
  try{const u=new URL(source);return u.protocol==='https:'&&!!u.hostname&&u.hostname.includes('.')&&!u.username&&!u.password&&!u.search&&!u.hash&&(!u.port||u.port==='443')}catch{return false}
@@ -216,15 +196,15 @@ if(nativePreviewHost){
  try{outputRuntime=EduvizeOutputRuntime.start({appId:'menu',clear:clearPublication,
   render:async(snapshot,metrics,context)=>{
    const v=snapshot.payload;
-   if(!validPublishedMenuSource(v?.provider,v?.canteen)||typeof v.name!=='string'||v.name.length>120||/[\x00-\x1f]/.test(v.name)||!['day','overview'].includes(v.presentation)||!Number.isInteger(v.days)||(v.presentation==='day'?v.days!==1:![3,5,10].includes(v.days))||typeof v.allergens!=='boolean'||typeof v.showTime!=='boolean')throw Error('Neplatné nastavení jídelníčku.');
+   if(!validPublishedMenuSource(v?.provider,v?.canteen)||typeof v.name!=='string'||v.name.length>120||/[\x00-\x1f]/.test(v.name)||!['day','overview'].includes(v.presentation)||!Number.isInteger(v.days)||(v.presentation==='day'?v.days!==1:![1,3,5,10].includes(v.days))||typeof v.allergens!=='boolean'||typeof v.showTime!=='boolean')throw Error('Neplatné nastavení jídelníčku.');
    removePublicationMarkup();publicationState('loading');
    publicationRun++;publication=snapshot;publicationSignal=context.signal;
-   mode=snapshot.presentation.mode;provider=v.provider;canteen=v.canteen;presentation=v.presentation;days=v.days;showAllergens=v.allergens;
+   mode=snapshot.presentation.mode;provider=v.provider;canteen=v.canteen;presentation='overview';days=v.days;showAllergens=v.allergens;
    p.set('name',v.name);p.set('showTime',v.showTime?'1':'0');signature='';pending=false;
    document.documentElement.dataset.outputMode=mode;
    if(window.EduvizeOutputIntegrity?.menuPublication!=='verified-snapshot-v1'||typeof window.EduvizeOutputIntegrity.applyMenuPublication!=='function')throw Error('Společný vzhled výstupu není připravený. Obnovte stránku.');
-   if(mode!=='web'&&!ownedViewport){fixedViewport(snapshot,metrics);return;}
-   removeViewport();await load();
+   if(mode!=='web'&&!ownedViewport&&!embeddedKiosk()){fixedViewport(snapshot,metrics);return;}
+   removeViewport();void load();
   },onError:()=>{if(!document.documentElement.dataset.menuPublicReady){removePublicationMarkup();publicationState('error','Jídelníček nyní není dostupný.');}}
  });}catch{clearPublication();}
 }else{geometry();load();}
