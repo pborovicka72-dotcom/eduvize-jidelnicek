@@ -55,20 +55,31 @@ function mergeIdenticalMeals(meals){
    variantDetails:rows.map(m=>({variant:m.variant||'',sourceGroup:m.sourceGroup||m.group,allergenScope:m.allergenScope,allergens:m.allergens}))};
  });
 }
+// The provider can identify the serving without identifying a specific menu choice.
+function supplementServing(meal){
+ const source=String(meal.sourceGroup||meal.group||'').split('·')[0].trim();
+ return /^(?:oběd|obed|přesnídáv|presnidav|svačin|svacin|snídan|snidan|večeř|vecer)/i.test(source)?source:'';
+}
 function prepareDay(day,index,today){
  const records=day.meals.flatMap(meal=>EduvizeMeals.expand(meal)),groups=[];
- // Keep every distinct dish; merge repeated labels only within this day and course.
+ // Keep supplements attached to their source serving; never infer a menu variant.
  for(const kind of ['breakfast','soup','lunch','snack','dinner','other','drinks']){
-  let meals=records.filter(m=>kind==='other'?['fruit','vegetables','dessert','other'].includes(m.type):m.type===kind);
-  if(!meals.length)continue;
-  const choices=new Set(meals.map(m=>m.variant?'variant:'+m.variant:mealChoiceKey(m))).size;
-  meals=mergeIdenticalMeals(meals.map(m=>{
-   const codes=[...new Set((m.allergens||'').match(/\b\d{1,2}(?=\s*(?:-|,|$))/g)||[])].map(Number).join(', ');
-   const scope=m.allergenScope==='menu'?'celého menu':m.allergenScope==='section'?'hlavního chodu a doplňků':m.sharedAllergens?'celého doplňku':'';
-   return {...m,allergenText:codes?'Alergeny'+(scope?' '+scope:'')+': '+codes:'Alergeny'+(scope?' '+scope:'')+' neuvedeny',allergenTitle:m.allergens};
-  }));
-  if(kind==='other'&&meals.every(m=>!m.variantDetails&&m.sharedAllergens&&m.allergenText===meals[0].allergenText&&m.allergenTitle===meals[0].allergenTitle&&m.variant===meals[0].variant&&m.sourceGroup===meals[0].sourceGroup))meals=[{...meals[0],name:meals.map(m=>m.name).join(', ')}];
-  groups.push({kind,label:kind==='lunch'?'Hlavní jídla'+(choices>1?' · výběr z '+choices+' menu':''):kind==='other'?'Doplněk':EduvizeMeals.labels[kind],meals:meals.map(meal=>({...meal,name:displayMealName(meal.name)}))});
+  const candidates=records.filter(m=>kind==='other'?['fruit','vegetables','dessert','other'].includes(m.type):m.type===kind);
+  if(!candidates.length)continue;
+  const supplemental=kind==='other'||kind==='drinks';
+  const servings=supplemental?[...new Set(candidates.map(supplementServing))]:[''];
+  for(const serving of servings){
+   let meals=serving?candidates.filter(m=>supplementServing(m)===serving):supplemental?candidates.filter(m=>!supplementServing(m)):candidates;
+   const choices=new Set(meals.map(m=>m.variant?'variant:'+m.variant:mealChoiceKey(m))).size;
+   meals=mergeIdenticalMeals(meals.map(m=>{
+    const codes=[...new Set((m.allergens||'').match(/\b\d{1,2}(?=\s*(?:-|,|$))/g)||[])].map(Number).join(', ');
+    const scope=m.allergenScope==='menu'?'celého menu':m.allergenScope==='section'?'hlavního chodu a doplňků':m.sharedAllergens?'celého doplňku':'';
+    return {...m,allergenText:codes?'Alergeny'+(scope?' '+scope:'')+': '+codes:'Alergeny'+(scope?' '+scope:'')+' neuvedeny',allergenTitle:m.allergens};
+   }));
+   if(kind==='other'&&meals.every(m=>!m.variantDetails&&m.sharedAllergens&&m.allergenText===meals[0].allergenText&&m.allergenTitle===meals[0].allergenTitle&&m.variant===meals[0].variant&&m.sourceGroup===meals[0].sourceGroup))meals=[{...meals[0],name:meals.map(m=>m.name).join(', ')}];
+   const label=serving?serving+' · '+(kind==='drinks'?'nápoje':'doplněk'):kind==='lunch'?'Hlavní jídla'+(choices>1?' · výběr z '+choices+' menu':''):kind==='other'?'Doplněk':EduvizeMeals.labels[kind];
+   groups.push({kind,label,meals:meals.map(meal=>({...meal,name:displayMealName(meal.name)}))});
+  }
  }
  return {date:day.date,title:title(day.date,index,today),dateLabel:dateLabel(day.date),groups};
 }
