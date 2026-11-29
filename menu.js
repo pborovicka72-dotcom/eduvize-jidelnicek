@@ -51,7 +51,8 @@ function waitForPublicationStyles(){
  }
  return publicationStyles;
 }
-const make=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;return el;};
+const sentenceStart=text=>text==null?'':String(text).replace(/^(\s*)(\p{L})/u,(_,space,letter)=>space+letter.toLocaleUpperCase('cs'));
+const make=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=sentenceStart(text);if(cls)el.className=cls;return el;};
 function allDays(){return data.days.slice(0,days).map((day,index)=>EduvizeMealPresentation.prepareDay(day,index,data.today));}
 function geometry(){
  const fixed=published&&window.EduvizePublishedOutput?.metrics.geometry;
@@ -65,7 +66,11 @@ function geometry(){
  document.documentElement.style.setProperty('--menu-gap',profile.gap+'px');
  document.documentElement.style.setProperty('--meal-gap',profile.gap+'px');
  document.documentElement.style.setProperty('--meal-body',profile.body+'px');
- if(mode!=='web'&&profile.first>=2)profile.horizontal=true;
+ if(mode==='nsp'&&height>width){
+  if(profile.first>=2){profile.first=2;profile.later=2;profile.stacked=true;}
+  profile.horizontal=false;
+ }
+ else if(mode==='kiosk'&&profile.first>=2)profile.horizontal=true;
  document.documentElement.dataset.mealHorizontal=String(profile.horizontal);
  document.documentElement.dataset.mealWide=String(profile.horizontal&&g.width>=1500);
  document.documentElement.dataset.mealCompact=String(mode!=='web'&&(g.ratio>=2.7||g.width<=1200&&g.height<=720));
@@ -79,7 +84,8 @@ function render(){
 
  if(!selected.length){host.replaceChildren(make('p','Jídelna zatím nezveřejnila jídelníček pro následující dny.','menu-empty'));return;}
  const options={paths:EduvizeMeals.paths,allergens:showAllergens,horizontal:profile.horizontal};
- const stacked=mode!=='web'&&profile.first>=2&&profile.horizontal;
+ const stacked=profile.stacked===true||mode!=='web'&&profile.first>=2&&profile.horizontal;
+ if(mode==='nsp'&&profile.first>=2)profile.later=Math.min(profile.later,profile.first);
  function draw(target,group){const board=EduvizeMealBoard.render(target,group,options);board.classList.toggle('menu-two-day-stack',stacked&&group.length===2);return board;}
  if(mode==='web'){
   host.replaceChildren();host.className='';
