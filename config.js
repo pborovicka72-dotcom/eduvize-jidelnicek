@@ -4,13 +4,13 @@ const saved={}; // No automatic browser draft restore; cloud profiles remain aut
 const query=new URLSearchParams(location.search);
 for(const id of ids){const value=query.has(id)?query.get(id):saved[id];if(value!==undefined){if(['allergens','showTime'].includes(id))$(id).checked=value===true||value==='1';else $(id).value=value;}}
 if(!$('days').value)$('days').value='5';
-if(!['3','5','10'].includes($('days').value))$('days').value='5';
+if(query.get('presentation')==='day')$('days').value='1';
 function values(){return {...Object.fromEntries(ids.map(id=>[id,['allergens','showTime'].includes(id)?$(id).checked:$(id).value.trim()])),presentation:'overview'};}
 function output(){const u=new URL('index.html',location.href);for(const [k,v]of Object.entries(values()))u.searchParams.set(k,typeof v==='boolean'?(v?'1':'0'):v);return EduvizeOutputModes.url(u,$('viewMode').value).href;}
 function validSource(provider,source){if(provider==='strava'||provider==='ejidelnicek')return /^\d{4,6}$/.test(source);if(provider!=='icanteen')return false;if(/^\d{4,6}$/.test(source))return true;try{const u=new URL(source);return u.protocol==='https:'&&!!u.hostname&&!!u.pathname&&!u.username&&!u.password&&!u.search&&!u.hash}catch{return false}}
 function validate(){if(!validSource($('provider').value,$('canteen').value.trim()))throw Error($('provider').value==='icanteen'?'Zadejte kód jídelny nebo její veřejnou HTTPS adresu.':'Číslo jídelny musí mít 4 až 6 číslic.');window.EduvizeMenuOutputSettings.payload({values:values()});}
 function syncSource(){const icanteen=$('provider').value==='icanteen';$('canteen-label').textContent=icanteen?'Kód jídelny nebo HTTPS adresa':'Číslo jídelny';$('canteen').inputMode=icanteen?'url':'numeric';$('canteen').placeholder=icanteen?'0340 nebo https://strav.nasejidelna.cz/0340':$('provider').value==='ejidelnicek'?'Například 11260':'Například 11592';}syncSource();
-const preview=EduvizeEditorialAdmin.mount({mode:$('viewMode'),url:output,key:'eduvize-menu-segment',host:document.querySelector('.edu-output-section')});
+const preview=EduvizeEditorialAdmin.mount({mode:$('viewMode'),url:output,key:'eduvize-menu-segment',host:document.querySelector('.edu-output-section'),preservePreview:true,reuseGeometryChanges:true,reusePresentationChanges:false,onPreviewContext:(frame,url)=>frame.contentWindow?.postMessage({type:'eduvize-menu-preview-segment',url},location.origin)});
 let menuRequest=0,menuTimer,menuController;
 async function loadMenu(){
  const request=++menuRequest;
@@ -71,7 +71,7 @@ window.EduvizeProfileAdapter={
    const {width,height,orientation}=savedPresentation.geometry;
    if(window.EduvizeSegmentSelection?.setKioskGeometry?.({width,height,orientation})!==true)throw Error('Uložené rozměry kiosku nyní nelze obnovit. Aktualizujte společný náhled.');
   }
-  window.EduvizeProfiles.fields(ids).apply({showTime:false,...config.values,days:['3','5','10'].includes(String(config.values.days))?String(config.values.days):'5'});
+  window.EduvizeProfiles.fields(ids).apply({showTime:false,...config.values,days:config.values.presentation==='day'?'1':config.values.days});
   resetSourceDrafts();syncSource();window.EduvizeProfiles.applySegment(config.segment);
   if(savedPresentation){
    const p=savedPresentation;

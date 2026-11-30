@@ -142,7 +142,7 @@ async function load(){
   const sourceLabel=provider==='icanteen'&&canteen.startsWith('https://')?providerLabel:providerLabel+' · jídelna '+canteen;
   const link=make('a','Zdroj: '+sourceLabel);if(!published||EduvizeOutputModes.isInteractive()){link.href=data.source;link.target='_self';}else{link.setAttribute('aria-disabled','true');link.tabIndex=-1;}$('menu-source').replaceChildren(link,make('span',' · Aktualizováno '+new Intl.DateTimeFormat('cs-CZ',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Prague'}).format(new Date(data.updated*1000))));
   if(changed||published&&!document.documentElement.dataset.menuPublicReady)render();
-  if(published){updateHeaderDate();EduvizeOutputHeader.update();publicationState('ready');}
+  if(published){EduvizeOutputHeader.update();publicationState('ready');}
  }catch(error){if(published&&(run!==publicationRun||publicationSignal?.aborted))return;if(published&&[401,403,404,410].includes(error.status)){clearPublication(error);return;}if(published&&!document.documentElement.dataset.menuPublicReady){removePublicationMarkup();publicationState('error',error.message);}else{$('message').hidden=false;$('message').textContent=error.message;}}finally{if(!published||run===publicationRun)pending=false;}
 }
 let resizeFrame;addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(render);});
@@ -206,21 +206,29 @@ if(nativePreviewHost){
   },onError:()=>{if(!document.documentElement.dataset.menuPublicReady){removePublicationMarkup();publicationState('error','Jídelníček nyní není dostupný.');}}
  });}catch{clearPublication();}
 }else{geometry();load();}
+// Segment selection changes only the preview geometry; keep the loaded menu data.
+if(!published&&!nativePreviewHost)window.addEventListener('message',event=>{
+ if(event.source!==window.parent||event.origin!==location.origin||event.data?.type!=='eduvize-menu-preview-segment')return;
+ let next;try{next=new URL(event.data.url)}catch{return}
+ if(next.origin!==location.origin||next.pathname!==location.pathname||next.searchParams.get('preview')!=='1'||next.searchParams.get('viewMode')!=='nsp'||mode!=='nsp')return;
+ for(const key of ['provider','canteen','name','days','allergens','showTime','presentation','interaction','paging'])if(next.searchParams.get(key)!==p.get(key))return;
+ history.replaceState(null,'',next.href);
+ for(const key of ['segment_orientation','segment_style','segment_block','orientation','style','block']){
+  if(next.searchParams.has(key))p.set(key,next.searchParams.get(key));else p.delete(key);
+ }
+ requestAnimationFrame(()=>{geometry();render();});
+});
 setInterval(load,300000);
 
-// Prefer the complete date; use its numeric form when the shared title scale cannot fit.
-const dateMeasure=document.createElement('canvas').getContext('2d');
-function updateHeaderDate(now=new Date()){
- const node=$('menu-period');if(!node)return;
- const options={day:'numeric',month:'long',timeZone:'Europe/Prague'};
- const full=new Intl.DateTimeFormat('cs-CZ',options).format(now);
- if(!node.textContent)node.textContent=full;
- const style=getComputedStyle(node),size=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--edu-header-title'))||parseFloat(style.fontSize);
- const width=node.parentElement.clientWidth;
- if(dateMeasure)dateMeasure.font=style.fontWeight+' '+size+'px '+style.fontFamily;
- const compact=width>0&&dateMeasure&&dateMeasure.measureText(full).width>width-2;
- const text=compact?new Intl.DateTimeFormat('cs-CZ',{...options,month:'numeric'}).format(now):full;
- if(node.textContent!==text)node.textContent=text;
- node.title=full;node.setAttribute('aria-label',full);
-}
-(function(){function clock(){const now=new Date();updateHeaderDate(now);const node=$('menu-clock');if(node){node.hidden=p.get('showTime')!=='1';node.style.display=node.hidden?'none':'';if(!node.hidden)node.textContent=new Intl.DateTimeFormat('cs-CZ',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Prague'}).format(now);}}clock();setInterval(clock,1000);addEventListener('resize',()=>requestAnimationFrame(()=>{updateHeaderDate();EduvizeOutputHeader.update();}));document.fonts?.ready.then(()=>{updateHeaderDate();EduvizeOutputHeader.update();});})();
+// The header displays the optional clock; each menu card already shows its date.
+(function(){
+ function clock(){
+  const node=$('menu-clock');if(!node)return;
+  const visible=p.get('showTime')==='1';
+  node.hidden=!visible;node.parentElement.hidden=!visible;
+  if(visible)node.textContent=new Intl.DateTimeFormat('cs-CZ',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Prague'}).format(new Date());
+ }
+ clock();setInterval(clock,1000);
+ addEventListener('resize',()=>requestAnimationFrame(()=>EduvizeOutputHeader.update()));
+ document.fonts?.ready.then(()=>EduvizeOutputHeader.update());
+})();
