@@ -122,9 +122,7 @@ function render(){
  const target=spreads.findIndex(page=>page.days.some(day=>day.date===savedAnchor));
  if(target>=0){const controls=nav.querySelectorAll('button');while(currentPage>target)controls[0].click();while(currentPage<target)controls[1].click();}
  // Published mode uses the registry presentation, never browser preferences.
- if(readOnly&&spreads.length>1){
-  timer=setInterval(()=>{const controls=nav.querySelectorAll('button');if(controls.length<2)return;if(!controls[controls.length-1].disabled)controls[controls.length-1].click();else while(!controls[0].disabled)controls[0].click();},12000);
- }
+ // The shared pager also advances read-only published pages.
 
 }
 async function load(){
