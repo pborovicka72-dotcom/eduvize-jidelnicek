@@ -23,4 +23,17 @@ html[data-output-mode=web] #menu-content{display:grid;gap:24px}
 
 /* The date participates in shared title fitting and never escapes its reserved column. */
 .menu-clock{min-width:0;flex:0 1 45%}
+/* Four complete days use both rows of a large kiosk tile canvas. */
+html[data-output-mode=kiosk][data-kiosk-header=dark] .edu-meal-board:has(>.edu-meal-day:nth-child(3)){grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
 #menu-period{max-width:100%;white-space:nowrap;overflow-wrap:normal}
+
+/* Full-width daily cards give the first two menus useful space on large panels. */
+.edu-meal-board.menu-two-day-stack{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+
+/* Small panels reserve the limited height for the menu itself. */
+html[data-meal-compact=true] #menu-app{padding:6px;gap:5px}
+html[data-meal-compact=true] #menu-app>.edu-output-header{padding:6px 9px;gap:7px}
+html[data-meal-compact=true] .edu-meal-day-head{padding:.3em .55em}
+html[data-meal-compact=true] .edu-meal-day-body{padding:0 .55em .2em}
+html[data-meal-compact=true] .edu-meal-course{grid-template-columns:1.35em minmax(0,1fr);gap:.4em;padding:.2em 0}
+html[data-meal-compact=true] .edu-meal-icon{width:1.35em;height:1.35em}
