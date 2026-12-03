@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 from app import PROVIDERS, ROOT
 from connectors.strava import MenuError
 from connectors.icanteen import source_url
+from connectors.ejidelnicek import source_url as ejidelnicek_source_url
 
 SNAPSHOT = ROOT / 'data' / 'nightly-menu.json'
 SOURCES = ROOT / 'nightly-sources.json'
@@ -43,6 +44,7 @@ def refresh(*, force=False, now=None, snapshot=SNAPSHOT, sources_path=SOURCES, s
             raise ValueError('Invalid nightly menu provider')
         try:
             if provider == 'icanteen':source_url(canteen)
+            elif provider == 'ejidelnicek':ejidelnicek_source_url(canteen)
             elif not re.fullmatch(r'\d{4,6}', canteen):raise ValueError('Invalid Strava canteen ID')
         except MenuError as error:
             raise ValueError('Invalid nightly menu source') from error
