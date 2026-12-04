@@ -12,7 +12,7 @@ function output(){const u=new URL('index.html',location.href);for(const [k,v]of 
 function validSource(provider,source){if(provider==='strava')return /^\d{4,6}$/.test(source);if(/^\d{4,6}$/.test(source))return true;try{const u=new URL(source);return u.protocol==='https:'&&!!u.hostname&&!!u.pathname&&!u.username&&!u.password&&!u.search&&!u.hash}catch{return false}}
 function validate(){if(!validSource($('provider').value,$('canteen').value.trim()))throw Error($('provider').value==='icanteen'?'Zadejte kód jídelny nebo její veřejnou HTTPS adresu.':'Číslo jídelny musí mít 4 až 6 číslic.');}
 function syncSource(){$('canteen-label').textContent=$('provider').value==='icanteen'?'Kód jídelny nebo HTTPS adresa':'Číslo jídelny';$('canteen').inputMode=$('provider').value==='icanteen'?'url':'numeric';$('canteen').placeholder=$('provider').value==='icanteen'?'0340 nebo https://strav.nasejidelna.cz/0340':'Například 11592';}syncSource();
-const preview=EduvizeEditorialAdmin.mount({mode:$('viewMode'),url:output,key:'eduvize-menu-segment',host:document.querySelector('.edu-output-section')});
+const preview=EduvizeEditorialAdmin.mount({mode:$('viewMode'),url:output,key:'eduvize-menu-segment',host:document.querySelector('.edu-output-section'),allowed:window.EduvizeNSPPicker.contentAllowed});
 let menuRequest=0,menuTimer,menuController;
 async function loadMenu(){
  const request=++menuRequest;
