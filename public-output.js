@@ -7,7 +7,7 @@
   if(pending)return;pending=true;
   try{
    if(!/^[a-f0-9]{32}$/.test(id||''))throw Error('Neplatný odkaz jídelníčku.');
-   const response=await fetch('https://eduvize-dokumenty-api.onrender.com/api/public/menu-outputs/'+id,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
+   const response=await fetch((location.origin+"/api/public/menu-outputs/")+id,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
    if(!response.ok)throw Error('Nastavení jídelníčku nyní není dostupné.');
    const data=await response.json(),config=data.config,url=new URL('index.html',location.href);
    for(const key of ['provider','canteen','name','days','presentation','allergens','showTime','viewMode']){
