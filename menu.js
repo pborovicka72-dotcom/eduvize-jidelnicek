@@ -118,6 +118,7 @@ function render(){
  // Shared pager preserves manual interaction; restore the day anchor after reflow.
  EduvizePagedPanel.mount(host,spreads,{key:provider+':'+canteen+':'+presentation+':'+days,fit:false,render:(sheet,page)=>{sheet.style.setProperty('--meal-body',page.size+'px');draw(sheet,page.days);},onPageChange:i=>{currentPage=i;anchor=spreads[i]?.days[0].date||'';}});
  const nav=host.querySelector('.edu-pagination');
+ $('menu-source').querySelector('.edu-pagination')?.remove();$('menu-source').append(nav);
  if(readOnly)for(const button of nav.querySelectorAll('button'))button.hidden=true;
  const target=spreads.findIndex(page=>page.days.some(day=>day.date===savedAnchor));
  if(target>=0){const controls=nav.querySelectorAll('button');while(currentPage>target)controls[0].click();while(currentPage<target)controls[1].click();}
@@ -140,7 +141,7 @@ async function load(){
   const changed=next!==signature;signature=next;
   const providerLabel={strava:'Strava.cz',icanteen:'iCanteen',ejidelnicek:'e-Jídelníček'}[provider]||'Jídelníček';
   const sourceLabel=provider==='icanteen'&&canteen.startsWith('https://')?providerLabel:providerLabel+' · jídelna '+canteen;
-  const link=make('a','Zdroj: '+sourceLabel);if(!published||EduvizeOutputModes.isInteractive()){link.href=data.source;link.target='_self';}else{link.setAttribute('aria-disabled','true');link.tabIndex=-1;}$('menu-source').replaceChildren(link,make('span',' · Aktualizováno '+new Intl.DateTimeFormat('cs-CZ',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Prague'}).format(new Date(data.updated*1000))));
+  const link=make('a','Zdroj: '+sourceLabel);if(!published||EduvizeOutputModes.isInteractive()){link.href=data.source;link.target='_self';}else{link.setAttribute('aria-disabled','true');link.tabIndex=-1;}const source=make('span','','menu-source-details edu-footer-source');source.setAttribute('data-edu-source-details','');source.append(link);const updated=make('span','Aktualizováno '+new Intl.DateTimeFormat('cs-CZ',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Prague'}).format(new Date(data.updated*1000)),'menu-updated edu-footer-meta');updated.setAttribute('data-edu-source-details','');const footer=$('menu-source'),nav=footer.querySelector('.edu-pagination');footer.removeAttribute('data-edu-source-details');footer.replaceChildren(source);if(nav)footer.append(nav);footer.append(updated);
   if(changed||published&&!document.documentElement.dataset.menuPublicReady)render();
   if(published){EduvizeOutputHeader.update();publicationState('ready');}
  }catch(error){if(published&&(run!==publicationRun||publicationSignal?.aborted))return;if(published&&[401,403,404,410].includes(error.status)){clearPublication(error);return;}if(published&&!document.documentElement.dataset.menuPublicReady){removePublicationMarkup();publicationState('error',error.message);}else{$('message').hidden=false;$('message').textContent=error.message;}}finally{if(!published||run===publicationRun)pending=false;}
