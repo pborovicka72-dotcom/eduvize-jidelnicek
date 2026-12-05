@@ -16,7 +16,7 @@ module.exports=async function(){
  assert.throws(()=>a.presentation(config,'kiosk','interactive','menu',{}));passed++;
  const saved=a.save({schemaVersion:1,...config},p);assert.equal(a.native(saved).values.canteen,'11592');assert.equal(a.storedPresentation(saved).mode,'web');assert.equal(saved.data,undefined);passed++;
  for(const patch of [{provider:'other'},{canteen:'1&token=bad'},{allergens:'false'},{name:'x'.repeat(121)},{days:'4'}])assert.throws(()=>a.payload({...config,values:{...config.values,...patch}}));passed++;
- class Node{constructor(){this.style={setProperty(){}};this.children=[];this.textContent='';this.hidden=false;this.parentElement={clientWidth:800};this.className='';this.clientHeight=900;}append(...v){this.children.push(...v);}replaceChildren(...v){this.children=v;}setAttribute(){}getBoundingClientRect(){return {height:40};}remove(){this.removed=true;}getContext(){return null;}querySelectorAll(){return [];}querySelector(){return null;}}
+ class Node{constructor(){this.style={setProperty(){}};this.children=[];this.textContent='';this.hidden=false;this.parentElement={clientWidth:800};this.className='';this.clientHeight=900;}append(...v){this.children.push(...v);}replaceChildren(...v){this.children=v;}setAttribute(){}removeAttribute(){}getBoundingClientRect(){return {height:40};}remove(){this.removed=true;}getContext(){return null;}querySelectorAll(){return [];}querySelector(){return null;}}
  const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,new Node());return nodes.get(id);};
  let hooks,failStatus=0,rendered=[],requests=[];
  const id='a'.repeat(32);
