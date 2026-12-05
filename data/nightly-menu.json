@@ -7,31 +7,6 @@
       "source": "https://www.strava.cz/strava5/Jidelnicky/XML?zarizeni=11592",
       "days": [
         {
-          "date": "2026-12-04",
-          "meals": [
-            {
-              "name": "Polévka slepičí s celestýnskými nudlemi",
-              "group": "Polévka",
-              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer"
-            },
-            {
-              "name": "Boloňské špagety se sýrem",
-              "group": "Oběd 1",
-              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer"
-            },
-            {
-              "name": "Mexický vegetariánský guláš, Dušená rýže",
-              "group": "Oběd 2",
-              "allergens": "01 -Obiloviny obsahující lepek,06 -Sójové boby (sója),07 -Mléko,09 -Celer"
-            },
-            {
-              "name": "Čaj ovocný, Mléko, Ochucené mléko, Voda, Mléčný pátek",
-              "group": "Doplněk",
-              "allergens": "07 -Mléko"
-            }
-          ]
-        },
-        {
           "date": "2026-12-07",
           "meals": [
             {
@@ -382,7 +357,7 @@
           ]
         }
       ],
-      "updated": 1796346346.387531
+      "updated": 1796456891.365642
     }
   }
 }
