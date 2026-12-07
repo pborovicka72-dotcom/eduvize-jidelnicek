@@ -24,6 +24,11 @@ function publicationState(state,message='Načítám jídelníček…'){
  else delete document.documentElement.dataset.menuPublicReady;
  if(status){status.hidden=state==='ready'||state==='viewport';status.textContent=message;}
 }
+function reportPreviewResult(result,error){
+ if(published||p.get('preview')!=='1'||window.top===window)return;
+ window.top.postMessage({type:'eduvize-menu-preview-result',loadId:p.get('edu-menu-load-id')||'',provider,canteen,
+  ...(error?{error:String(error)}:{days:result.days.length,firstDate:result.days[0]?.date||'',stale:result.stale,warning:result.warning||''})},location.origin);
+}
 function removePublicationMarkup(){
  $('menu-app')?.remove();document.querySelector('.edu-web-header')?.remove();
 }
@@ -143,8 +148,9 @@ async function load(){
   const sourceLabel=provider==='icanteen'&&canteen.startsWith('https://')?providerLabel:providerLabel+' · jídelna '+canteen;
   const link=make('a','Zdroj: '+sourceLabel);if(!published||EduvizeOutputModes.isInteractive()){link.href=data.source;link.target='_self';}else{link.setAttribute('aria-disabled','true');link.tabIndex=-1;}const source=make('span','','menu-source-details edu-footer-source');source.setAttribute('data-edu-source-details','');source.append(link);const updated=make('span','Aktualizováno '+new Intl.DateTimeFormat('cs-CZ',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Prague'}).format(new Date(data.updated*1000)),'menu-updated edu-footer-meta');updated.setAttribute('data-edu-source-details','');const footer=$('menu-source'),nav=footer.querySelector('.edu-pagination');footer.removeAttribute('data-edu-source-details');footer.replaceChildren(source);if(nav)footer.append(nav);footer.append(updated);
   if(changed||published&&!document.documentElement.dataset.menuPublicReady)render();
+  if(!published)reportPreviewResult(result);
   if(published){EduvizeOutputHeader.update();publicationState('ready');}
- }catch(error){if(published&&(run!==publicationRun||publicationSignal?.aborted))return;if(published&&[401,403,404,410].includes(error.status)){clearPublication(error);return;}if(published&&!document.documentElement.dataset.menuPublicReady){removePublicationMarkup();publicationState('error',error.message);}else{$('message').hidden=false;$('message').textContent=error.message;}}finally{if(!published||run===publicationRun)pending=false;}
+ }catch(error){if(published&&(run!==publicationRun||publicationSignal?.aborted))return;if(published&&[401,403,404,410].includes(error.status)){clearPublication(error);return;}if(published&&!document.documentElement.dataset.menuPublicReady){removePublicationMarkup();publicationState('error',error.message);}else{$('message').hidden=false;$('message').textContent=error.message;if(!published)reportPreviewResult(null,error.message);}}finally{if(!published||run===publicationRun)pending=false;}
 }
 let resizeFrame;addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(render);});
 document.fonts?.ready.then(()=>{if(data)render();});
