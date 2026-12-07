@@ -17,7 +17,7 @@ jobs:
           python3 -m pip install -r requirements.txt
           python3 -m unittest discover -s tests -p test_menu.py -v
           python3 -m unittest discover -s tests -p test_nightly.py -v
-          python3 -m compileall -q eduvize_menu
+          python3 -m compileall -q app.py connectors
       - name: Published renderer and menu settings behavior
         run: |
           node -e "require('./tests/registry-output.test.cjs')().catch(e=>{console.error(e);process.exitCode=1})"
