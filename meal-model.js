@@ -28,7 +28,7 @@
   if(supplementGroup.test(g))return content||(/zákusek|zakusek|dezert/.test(g)?'dessert':'other');
   // Provider sections such as "Oběd · Zákusek/Nápoj" and "Přesnídávka · Menu 1"
   // contain meal words, but the item itself or a more specific course wins.
-  if(content==='drinks')return 'drinks';
+  if(content==='drinks'&&/[·/]|nápoj|napoj|zákusek|zakusek|dezert/.test(g))return 'drinks';
   if(/přesnídáv|presnidav|svačin|svacin/.test(g))return 'snack';
   if(/snídan|snidan/.test(g))return 'breakfast';
   if(/večeř|vecer/.test(g))return 'dinner';
