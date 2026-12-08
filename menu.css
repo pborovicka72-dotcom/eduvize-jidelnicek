@@ -35,3 +35,14 @@ html[data-meal-compact=true] .edu-meal-day-head{padding:.3em .55em}
 html[data-meal-compact=true] .edu-meal-day-body{padding:0 .55em .2em}
 html[data-meal-compact=true] .edu-meal-course{grid-template-columns:1.35em minmax(0,1fr);gap:.4em;padding:.2em 0}
 html[data-meal-compact=true] .edu-meal-icon{width:1.35em;height:1.35em}
+/* Ordinary Menu page: animated Eduvize identity, app header, and every day in one responsive flow. */
+html[data-output-mode=web] .edu-web-header{max-width:1440px!important;justify-content:flex-start!important;min-height:0!important;padding:clamp(16px,3vw,40px) clamp(16px,3vw,40px) 0!important}
+html[data-output-mode=web] .edu-web-header .edu-brand-logo{width:clamp(168px,22vw,260px)!important;height:auto!important;max-height:none!important}
+html[data-output-mode=web] .edu-web-header .edu-web-heading{display:none!important}
+html[data-output-mode=web] #menu-app{max-width:1440px;padding:0 clamp(16px,3vw,40px) clamp(16px,3vw,40px);gap:clamp(16px,2vw,24px)}
+html[data-output-mode=web] #menu-app>.edu-output-header{height:96px!important;min-height:96px!important;max-height:96px!important;padding:16px 20px!important;gap:20px!important}
+html[data-output-mode=web] #menu-app>.edu-output-header .edu-app-icon{width:56px!important;height:56px!important;flex:0 0 56px!important}
+html[data-output-mode=web] #menu-title{font-size:clamp(24px,3vw,32px)!important}
+html[data-output-mode=web] #menu-content{height:auto;overflow:visible}
+html[data-output-mode=web] #menu-content .edu-meal-board{height:auto;min-height:0}
+@media(max-width:650px){html[data-output-mode=web] #menu-app>.edu-output-header{height:auto!important;min-height:72px!important;max-height:none!important;padding:12px!important}html[data-output-mode=web] #menu-app>.edu-output-header .edu-app-icon{width:44px!important;height:44px!important;flex-basis:44px!important}}
