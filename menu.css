@@ -46,3 +46,6 @@ html[data-output-mode=web] #menu-title{font-size:clamp(24px,3vw,32px)!important}
 html[data-output-mode=web] #menu-content{height:auto;overflow:visible}
 html[data-output-mode=web] #menu-content .edu-meal-board{height:auto;min-height:0}
 @media(max-width:650px){html[data-output-mode=web] #menu-app>.edu-output-header{height:auto!important;min-height:72px!important;max-height:none!important;padding:12px!important}html[data-output-mode=web] #menu-app>.edu-output-header .edu-app-icon{width:44px!important;height:44px!important;flex-basis:44px!important}}
+
+/* Keep the same logo-to-header gap as the other ordinary pages. */
+html[data-output-mode=web] .edu-web-header{margin-bottom:clamp(16px,2vw,24px)!important}
