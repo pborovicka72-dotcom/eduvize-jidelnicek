@@ -7,31 +7,6 @@
       "source": "https://www.strava.cz/strava5/Jidelnicky/XML?zarizeni=11592",
       "days": [
         {
-          "date": "2026-12-08",
-          "meals": [
-            {
-              "name": "Zeleninová polévka kuskusem",
-              "group": "Polévka",
-              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer"
-            },
-            {
-              "name": "Dušené vepřové na zelenině, Těstoviny",
-              "group": "Oběd 1",
-              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer"
-            },
-            {
-              "name": "Beluga čočkový salát s Edame, Vejce vařené, Pečivo",
-              "group": "Oběd 2",
-              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,06 -Sójové boby (sója),07 -Mléko,09 -Celer"
-            },
-            {
-              "name": "Čaj ovocný, Mléko, Ovoce, Voda, Zeleninová obloha",
-              "group": "Doplněk",
-              "allergens": "07 -Mléko"
-            }
-          ]
-        },
-        {
           "date": "2026-12-09",
           "meals": [
             {
@@ -332,7 +307,7 @@
           ]
         }
       ],
-      "updated": 1796727379.713374
+      "updated": 1796815505.50522
     }
   }
 }
