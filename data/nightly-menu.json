@@ -7,31 +7,6 @@
       "source": "https://www.strava.cz/strava5/Jidelnicky/XML?zarizeni=11592",
       "days": [
         {
-          "date": "2026-12-09",
-          "meals": [
-            {
-              "name": "Hovězí polévka s krupicovými haluškami",
-              "group": "Polévka",
-              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer"
-            },
-            {
-              "name": "Rozlítaný ptáček, Dušená rýže Basmati",
-              "group": "Oběd 1",
-              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer,10 -Hořčice"
-            },
-            {
-              "name": "Zeleninové smaženky (řízky), Šťouchané brokolicové brambory",
-              "group": "Oběd 2",
-              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer"
-            },
-            {
-              "name": "Čaj ovocný, Mléko, Ochucené mléko,Voda, Ovoce, Zelenina",
-              "group": "Doplněk",
-              "allergens": "07 -Mléko"
-            }
-          ]
-        },
-        {
           "date": "2026-12-10",
           "meals": [
             {
@@ -85,24 +60,24 @@
           "date": "2026-12-14",
           "meals": [
             {
-              "name": "Polévka",
+              "name": "Polévka pórková s kapáním",
               "group": "Polévka",
-              "allergens": ""
+              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer"
             },
             {
-              "name": "Oběd",
+              "name": "Kuřecí řízek smažený, Brambor",
               "group": "Oběd 1",
-              "allergens": ""
+              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer,10 -Hořčice"
             },
             {
-              "name": "Oběd 2",
+              "name": "Obalovaná tilápie, Klasický bramborový salát",
               "group": "Oběd 2",
-              "allergens": ""
+              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,04 -Ryby,07 -Mléko,09 -Celer,10 -Hořčice"
             },
             {
-              "name": "Doplněk",
+              "name": "Čaj ovocný, Mléko, Ochucené mléko,Voda, Ovoce, Zelenina",
               "group": "Doplněk",
-              "allergens": ""
+              "allergens": "07 -Mléko"
             }
           ]
         },
@@ -110,24 +85,24 @@
           "date": "2026-12-15",
           "meals": [
             {
-              "name": "Polévka",
+              "name": "Hovězí polévka s těstovinou",
               "group": "Polévka",
-              "allergens": ""
+              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer"
             },
             {
-              "name": "Oběd",
+              "name": "Hovězí na bylinkách, Houskové knedlíky",
               "group": "Oběd 1",
-              "allergens": ""
+              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer,10 -Hořčice"
             },
             {
-              "name": "Oběd 2",
+              "name": "Cizrna na leču, Pečivo",
               "group": "Oběd 2",
-              "allergens": ""
+              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer,10 -Hořčice"
             },
             {
-              "name": "Doplněk",
+              "name": "Čaj ovocný, Mléko, Ovoce, Voda, Zeleninová obloha",
               "group": "Doplněk",
-              "allergens": ""
+              "allergens": "07 -Mléko"
             }
           ]
         },
@@ -135,24 +110,24 @@
           "date": "2026-12-16",
           "meals": [
             {
-              "name": "Polévka",
+              "name": "Hrášková polévka",
               "group": "Polévka",
-              "allergens": ""
+              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer"
             },
             {
-              "name": "Oběd",
+              "name": "Zapečené těstoviny s uzeninou",
               "group": "Oběd 1",
-              "allergens": ""
+              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer,10 -Hořčice"
             },
             {
-              "name": "Oběd 2",
+              "name": "Špenátová omáčka, Gnocchi",
               "group": "Oběd 2",
-              "allergens": ""
+              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer"
             },
             {
-              "name": "Doplněk",
+              "name": "Čaj ovocný, Mléko, Ochucené mléko,Voda, Ovoce, Zelenina",
               "group": "Doplněk",
-              "allergens": ""
+              "allergens": "07 -Mléko"
             }
           ]
         },
@@ -160,24 +135,24 @@
           "date": "2026-12-17",
           "meals": [
             {
-              "name": "Polévka",
+              "name": "Kuřecí polévka",
               "group": "Polévka",
-              "allergens": ""
+              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer"
             },
             {
-              "name": "Oběd",
+              "name": "Kuře zapečené s bramborami po selsku",
               "group": "Oběd 1",
-              "allergens": ""
+              "allergens": "01 -Obiloviny obsahující lepek,07 -Mléko,09 -Celer"
             },
             {
-              "name": "Oběd 2",
+              "name": "Špagety s česnekem a sýrem",
               "group": "Oběd 2",
-              "allergens": ""
+              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer"
             },
             {
-              "name": "Doplněk",
+              "name": "Čaj ovocný, Mléko, Ovoce, Voda, Zeleninová obloha",
               "group": "Doplněk",
-              "allergens": ""
+              "allergens": "07 -Mléko"
             }
           ]
         },
@@ -185,24 +160,24 @@
           "date": "2026-12-18",
           "meals": [
             {
-              "name": "Polévka",
+              "name": "Polévka Boršč",
               "group": "Polévka",
-              "allergens": ""
+              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer,10 -Hořčice"
             },
             {
-              "name": "Oběd",
+              "name": "Palačinky s nutelou",
               "group": "Oběd 1",
-              "allergens": ""
+              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,08 -Ořechy, mandle, pistácie"
             },
             {
-              "name": "Oběd 2",
+              "name": "Pečené papriky plněné sýrem, Brambor",
               "group": "Oběd 2",
-              "allergens": ""
+              "allergens": "07 -Mléko,09 -Celer"
             },
             {
-              "name": "Doplněk",
+              "name": "Čaj ovocný, Mléko, Ochucené mléko, Voda, Mléčný pátek",
               "group": "Doplněk",
-              "allergens": ""
+              "allergens": "07 -Mléko"
             }
           ]
         },
@@ -307,7 +282,7 @@
           ]
         }
       ],
-      "updated": 1796815505.50522
+      "updated": 1796912980.261521
     }
   }
 }
