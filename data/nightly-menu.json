@@ -7,31 +7,6 @@
       "source": "https://www.strava.cz/strava5/Jidelnicky/XML?zarizeni=11592",
       "days": [
         {
-          "date": "2026-12-10",
-          "meals": [
-            {
-              "name": "Bramborová polévka",
-              "group": "Polévka",
-              "allergens": "01 -Obiloviny obsahující lepek,07 -Mléko,09 -Celer"
-            },
-            {
-              "name": "Ryba po provensálsku, Brambor",
-              "group": "Oběd 1",
-              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,04 -Ryby,07 -Mléko,09 -Celer"
-            },
-            {
-              "name": "Lehký zeleninový salát, Mozzarela, Vejce vařené, Pečivo",
-              "group": "Oběd 2",
-              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,10 -Hořčice"
-            },
-            {
-              "name": "Čaj ovocný, Mléko, Ovoce, Voda, Zeleninová obloha",
-              "group": "Doplněk",
-              "allergens": "07 -Mléko"
-            }
-          ]
-        },
-        {
           "date": "2026-12-11",
           "meals": [
             {
@@ -282,7 +257,7 @@
           ]
         }
       ],
-      "updated": 1796912980.261521
+      "updated": 1797001705.67535
     }
   }
 }
