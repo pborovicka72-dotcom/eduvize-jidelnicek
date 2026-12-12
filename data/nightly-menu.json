@@ -7,31 +7,6 @@
       "source": "https://www.strava.cz/strava5/Jidelnicky/XML?zarizeni=11592",
       "days": [
         {
-          "date": "2026-12-11",
-          "meals": [
-            {
-              "name": "Gulášová polévka",
-              "group": "Polévka",
-              "allergens": "01 -Obiloviny obsahující lepek,07 -Mléko,09 -Celer"
-            },
-            {
-              "name": "Rizoto z vepřového masa, Zeleninová obloha, Okurka sterilovaná",
-              "group": "Oběd 1",
-              "allergens": "01 -Obiloviny obsahující lepek,07 -Mléko,09 -Celer,10 -Hořčice"
-            },
-            {
-              "name": "Žampiony smažené v pivním těstíčku, Brambor, Zeleninová obloha",
-              "group": "Oběd 2",
-              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer"
-            },
-            {
-              "name": "Čaj ovocný, Mléko, Ochucené mléko, Voda, Mléčný pátek",
-              "group": "Doplněk",
-              "allergens": "07 -Mléko"
-            }
-          ]
-        },
-        {
           "date": "2026-12-14",
           "meals": [
             {
@@ -257,7 +232,7 @@
           ]
         }
       ],
-      "updated": 1797001705.67535
+      "updated": 1797086974.674228
     }
   }
 }
