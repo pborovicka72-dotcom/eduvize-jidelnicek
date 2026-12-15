@@ -7,7 +7,7 @@ body{margin:0;background:var(--ev-bg,#edf3f8);color:var(--ev-text,#17304f);font-
 #message{margin:0;font-size:18px}#message[hidden]{display:none}
 #menu-content{flex:1;min-height:0;min-width:0;position:relative}
 #menu-content .edu-paged-content{height:100%}
-#menu-source{font-size:clamp(12px,1vmin,24px);flex:none;line-height:1.35;color:var(--ev-muted)}
+#menu-source{font-size:var(--edu-text-footnote,16px);flex:none;line-height:1.3;color:var(--ev-muted)}
 #menu-source a{color:inherit}
 .menu-empty{font-size:var(--meal-body,22px);padding:var(--menu-gap);margin:0}
 .menu-measure{position:absolute;left:0;top:0;width:100%;visibility:hidden;pointer-events:none}
