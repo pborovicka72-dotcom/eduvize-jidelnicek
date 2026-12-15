@@ -1,6 +1,6 @@
 'use strict';
 const published=document.documentElement.dataset.menuPublished==='true';
-const p=published?new URLSearchParams():new URLSearchParams(location.search),$=id=>document.getElementById(id);
+let p=published?new URLSearchParams():new URLSearchParams(location.search);const $=id=>document.getElementById(id);
 const nativePreviewHost=!published&&p.has('edu-menu-preview-viewport');
 if(published)document.documentElement.dataset.menuPublicBooted='true';
 let mode=published?'web':EduvizeOutputModes.mode();
@@ -223,17 +223,10 @@ if(nativePreviewHost){
   },onError:()=>{if(!document.documentElement.dataset.menuPublicReady){removePublicationMarkup();publicationState('error','Jídelníček nyní není dostupný.');}}
  });}catch{clearPublication();}
 }else{geometry();load();}
-// Segment selection changes only the preview geometry; keep the loaded menu data.
-if(!published&&!nativePreviewHost)window.addEventListener('message',event=>{
- if(event.source!==window.parent||event.origin!==location.origin||event.data?.type!=='eduvize-menu-preview-segment')return;
- let next;try{next=new URL(event.data.url)}catch{return}
- if(next.origin!==location.origin||next.pathname!==location.pathname||next.searchParams.get('preview')!=='1'||next.searchParams.get('viewMode')!=='nsp'||mode!=='nsp')return;
- for(const key of ['provider','canteen','name','days','allergens','showTime','presentation','interaction','paging'])if(next.searchParams.get(key)!==p.get(key))return;
- history.replaceState(null,'',next.href);
- for(const key of ['segment_orientation','segment_style','segment_block','orientation','style','block']){
-  if(next.searchParams.has(key))p.set(key,next.searchParams.get(key));else p.delete(key);
- }
- requestAnimationFrame(()=>{geometry();render();});
+// Shared preview context retains menu data and redraws using the selected segment.
+if(!published)window.addEventListener('eduvize-preview-presentation-change',()=>{
+ p=new URLSearchParams(location.search);
+ if(data)render();
 });
 setInterval(load,300000);
 
