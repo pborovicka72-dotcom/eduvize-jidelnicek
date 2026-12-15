@@ -1,4 +1,5 @@
-/* The menu needs the same space in both NSP interaction modes. */
+/* Menu segment availability is independent of the interaction switch. */
 window.EduvizeMenuSegmentAllowed=(w,h,orientation,style,block)=>
  window.EduvizeNSPPicker.contentAllowed(w,h,orientation,style,block)&&
- window.EduvizeNSPLayouts.interactionAllowed(w,h,'menu','nsp');
+ Number.isFinite(w)&&Number.isFinite(h)&&Math.min(w,h)>=720&&
+ !(w<=1280&&h>=1600);
