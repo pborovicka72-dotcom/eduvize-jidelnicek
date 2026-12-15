@@ -67,7 +67,7 @@ const make=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=
 function allDays(){return data.days.slice(0,days).map((day,index)=>EduvizeMealPresentation.prepareDay(day,index,data.today));}
 function geometry(){
  const fixed=published&&window.EduvizePublishedOutput?.metrics.geometry;
- const width=fixed?.width||innerWidth,height=fixed?.height||innerHeight;
+ const frame=window.frameElement;const width=fixed?.width||Number(frame?.getAttribute('data-preview-width'))||innerWidth,height=fixed?.height||Number(frame?.getAttribute('data-preview-height'))||innerHeight;
  if(published){const app=$('menu-app'),fixedMode=mode!=='web';
   app.style.width=fixedMode?width+'px':'';app.style.height=fixedMode?height+'px':'';
   app.style.transformOrigin='top left';app.style.transform=fixedMode?'scale('+Math.min(innerWidth/width,innerHeight/height)+')':'';
