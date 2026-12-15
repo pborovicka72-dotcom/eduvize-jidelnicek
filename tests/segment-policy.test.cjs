@@ -3,15 +3,8 @@ const { readFileSync } = require('node:fs');
 const { runInNewContext } = require('node:vm');
 const { test } = require('node:test');
 
-const calls = [];
 const window = {
   EduvizeNSPPicker: { contentAllowed: (w, h) => w >= 720 && h >= 720 },
-  EduvizeNSPLayouts: {
-    interactionAllowed(w, h, app, mode) {
-      calls.push({ w, h, app, mode });
-      return !(w <= 1280 && h >= 1600);
-    },
-  },
 };
 runInNewContext(readFileSync(new URL('../segment-policy.js', `file://${__filename}`), 'utf8'), { window });
 
@@ -22,8 +15,8 @@ test('menu picker excludes tiny and tall narrow segments in both interaction mod
     assert.equal(allowed(872, 488, 'landscape', 6, 3), false, `${interaction}: tiny segment`);
     assert.equal(allowed(2968, 1672, 'landscape', 6, 2), true, `${interaction}: usable segment`);
   }
-  assert.deepEqual(calls[0], { w: 872, h: 1672, app: 'menu', mode: 'nsp' });
-  assert.ok(calls.every(call => call.app === 'menu' && call.mode === 'nsp'));
+  assert.equal(allowed(1280, 2160, 'landscape', 7, 1), false);
+  assert.equal(allowed(1290, 1600, 'landscape', 7, 1), true);
 });
 
 test('menu editor loads its rule before mounting the picker', () => {
