@@ -7,31 +7,6 @@
       "source": "https://www.strava.cz/strava5/Jidelnicky/XML?zarizeni=11592",
       "days": [
         {
-          "date": "2026-12-18",
-          "meals": [
-            {
-              "name": "Polévka Boršč",
-              "group": "Polévka",
-              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer,10 -Hořčice"
-            },
-            {
-              "name": "Palačinky s nutelou",
-              "group": "Oběd 1",
-              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,08 -Ořechy, mandle, pistácie"
-            },
-            {
-              "name": "Pečené papriky plněné sýrem, Brambor",
-              "group": "Oběd 2",
-              "allergens": "07 -Mléko,09 -Celer"
-            },
-            {
-              "name": "Čaj ovocný, Mléko, Ochucené mléko, Voda, Mléčný pátek",
-              "group": "Doplněk",
-              "allergens": "07 -Mléko"
-            }
-          ]
-        },
-        {
           "date": "2026-12-21",
           "meals": [
             {
@@ -132,7 +107,7 @@
           ]
         }
       ],
-      "updated": 1797571488.7301
+      "updated": 1797657251.000124
     }
   }
 }
