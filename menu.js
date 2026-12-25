@@ -235,7 +235,7 @@ if(!published&&!nativePreviewHost)window.addEventListener('message',event=>{
  }
  requestAnimationFrame(()=>{geometry();render();});
 });
-setInterval(load,300000);
+if(published&&window.EduvizeRefreshPolicy)window.EduvizeRefreshPolicy.every('menu',load,300000);else setInterval(load,300000);
 
 // The header displays the optional clock; each menu card already shows its date.
 (function(){
