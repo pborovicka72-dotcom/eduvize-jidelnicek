@@ -7,31 +7,6 @@
       "source": "https://www.strava.cz/strava5/Jidelnicky/XML?zarizeni=11592",
       "days": [
         {
-          "date": "2026-12-24",
-          "meals": [
-            {
-              "name": "Polévka",
-              "group": "Polévka",
-              "allergens": ""
-            },
-            {
-              "name": "Oběd",
-              "group": "Oběd 1",
-              "allergens": ""
-            },
-            {
-              "name": "Oběd 2",
-              "group": "Oběd 2",
-              "allergens": ""
-            },
-            {
-              "name": "Doplněk",
-              "group": "Doplněk",
-              "allergens": ""
-            }
-          ]
-        },
-        {
           "date": "2026-12-25",
           "meals": [
             {
@@ -57,7 +32,7 @@
           ]
         }
       ],
-      "updated": 1798092395.495252
+      "updated": 1798178489.011884
     }
   }
 }
