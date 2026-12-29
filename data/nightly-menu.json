@@ -5,8 +5,534 @@
       "provider": "strava",
       "canteen": "11592",
       "source": "https://www.strava.cz/strava5/Jidelnicky/XML?zarizeni=11592",
-      "days": [],
-      "updated": 1798439806.990025
+      "days": [
+        {
+          "date": "2027-01-01",
+          "meals": [
+            {
+              "name": "Polévka",
+              "group": "Polévka",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd",
+              "group": "Oběd 1",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd 2",
+              "group": "Oběd 2",
+              "allergens": ""
+            },
+            {
+              "name": "Doplněk",
+              "group": "Doplněk",
+              "allergens": ""
+            }
+          ]
+        },
+        {
+          "date": "2027-01-04",
+          "meals": [
+            {
+              "name": "Polévka rajčatová s rýží",
+              "group": "Polévka",
+              "allergens": "01 -Obiloviny obsahující lepek,07 -Mléko,09 -Celer"
+            },
+            {
+              "name": "Rybí file pečené na bylinkách, Bramborová kaše",
+              "group": "Oběd 1",
+              "allergens": "01 -Obiloviny obsahující lepek,04 -Ryby,07 -Mléko,09 -Celer"
+            },
+            {
+              "name": "Zeleninové rizoto se sýrem, Okurka sterilovaná",
+              "group": "Oběd 2",
+              "allergens": "01 -Obiloviny obsahující lepek,07 -Mléko,09 -Celer,10 -Hořčice"
+            },
+            {
+              "name": "Čaj ovocný, Mléko, Ochucené mléko,Voda, Zelenina",
+              "group": "Doplněk",
+              "allergens": "07 -Mléko"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-05",
+          "meals": [
+            {
+              "name": "Polévka bramborová",
+              "group": "Polévka",
+              "allergens": "01 -Obiloviny obsahující lepek,07 -Mléko,09 -Celer"
+            },
+            {
+              "name": "Vepřové \"štěstí\", Dušená rýže Basmati",
+              "group": "Oběd 1",
+              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer"
+            },
+            {
+              "name": "Fazolový guláš se zeleninou, Chléb",
+              "group": "Oběd 2",
+              "allergens": "01 -Obiloviny obsahující lepek,07 -Mléko,09 -Celer"
+            },
+            {
+              "name": "Čaj ovocný, Mléko, Ovoce, Voda, Zeleninová obloha",
+              "group": "Doplněk",
+              "allergens": "07 -Mléko"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-06",
+          "meals": [
+            {
+              "name": "Polévka frankfurtská s bramborem, Mrkvový salát s ananasem",
+              "group": "Polévka",
+              "allergens": "01 -Obiloviny obsahující lepek,07 -Mléko,09 -Celer"
+            },
+            {
+              "name": "Kuře na paprice, Těstoviny",
+              "group": "Oběd 1",
+              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer"
+            },
+            {
+              "name": "Zeleninové smaženky (řízky), Bramborová kaše",
+              "group": "Oběd 2",
+              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer"
+            },
+            {
+              "name": "Čaj ovocný, Mléko, Ochucené mléko,Voda, Ovoce, Zelenina",
+              "group": "Doplněk",
+              "allergens": "07 -Mléko"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-07",
+          "meals": [
+            {
+              "name": "Zeleninová polévka s luštěninou",
+              "group": "Polévka",
+              "allergens": "01 -Obiloviny obsahující lepek,07 -Mléko,09 -Celer"
+            },
+            {
+              "name": "Boloňské špagety se sýrem",
+              "group": "Oběd 1",
+              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer"
+            },
+            {
+              "name": "Gnocchi s přelivem z nivy",
+              "group": "Oběd 2",
+              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer"
+            },
+            {
+              "name": "Čaj ovocný, Mléko, Ovoce, Voda, Zeleninová obloha",
+              "group": "Doplněk",
+              "allergens": "07 -Mléko"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-08",
+          "meals": [
+            {
+              "name": "Polévka hovězí s celestýnskými nudlemi",
+              "group": "Polévka",
+              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer"
+            },
+            {
+              "name": "Omáčka koprová, Brambor, Vejce vařené",
+              "group": "Oběd 1",
+              "allergens": "01 -Obiloviny obsahující lepek,03 -Vejce,07 -Mléko,09 -Celer"
+            },
+            {
+              "name": "Trhaný salát s tuňákem a dipem, Opečené brambory",
+              "group": "Oběd 2",
+              "allergens": "03 -Vejce,04 -Ryby,07 -Mléko,09 -Celer"
+            },
+            {
+              "name": "Čaj ovocný, Mléko, Ochucené mléko, Voda, Mléčný pátek",
+              "group": "Doplněk",
+              "allergens": "07 -Mléko"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-11",
+          "meals": [
+            {
+              "name": "Polévka",
+              "group": "Polévka",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd",
+              "group": "Oběd 1",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd 2",
+              "group": "Oběd 2",
+              "allergens": ""
+            },
+            {
+              "name": "Doplněk",
+              "group": "Doplněk",
+              "allergens": ""
+            }
+          ]
+        },
+        {
+          "date": "2027-01-12",
+          "meals": [
+            {
+              "name": "Polévka",
+              "group": "Polévka",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd",
+              "group": "Oběd 1",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd 2",
+              "group": "Oběd 2",
+              "allergens": ""
+            },
+            {
+              "name": "Doplněk",
+              "group": "Doplněk",
+              "allergens": ""
+            }
+          ]
+        },
+        {
+          "date": "2027-01-13",
+          "meals": [
+            {
+              "name": "Polévka",
+              "group": "Polévka",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd",
+              "group": "Oběd 1",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd 2",
+              "group": "Oběd 2",
+              "allergens": ""
+            },
+            {
+              "name": "Doplněk",
+              "group": "Doplněk",
+              "allergens": ""
+            }
+          ]
+        },
+        {
+          "date": "2027-01-14",
+          "meals": [
+            {
+              "name": "Polévka",
+              "group": "Polévka",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd",
+              "group": "Oběd 1",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd 2",
+              "group": "Oběd 2",
+              "allergens": ""
+            },
+            {
+              "name": "Doplněk",
+              "group": "Doplněk",
+              "allergens": ""
+            }
+          ]
+        },
+        {
+          "date": "2027-01-15",
+          "meals": [
+            {
+              "name": "Polévka",
+              "group": "Polévka",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd",
+              "group": "Oběd 1",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd 2",
+              "group": "Oběd 2",
+              "allergens": ""
+            },
+            {
+              "name": "Doplněk",
+              "group": "Doplněk",
+              "allergens": ""
+            }
+          ]
+        },
+        {
+          "date": "2027-01-18",
+          "meals": [
+            {
+              "name": "Polévka",
+              "group": "Polévka",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd",
+              "group": "Oběd 1",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd 2",
+              "group": "Oběd 2",
+              "allergens": ""
+            },
+            {
+              "name": "Doplněk",
+              "group": "Doplněk",
+              "allergens": ""
+            }
+          ]
+        },
+        {
+          "date": "2027-01-19",
+          "meals": [
+            {
+              "name": "Polévka",
+              "group": "Polévka",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd",
+              "group": "Oběd 1",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd 2",
+              "group": "Oběd 2",
+              "allergens": ""
+            },
+            {
+              "name": "Doplněk",
+              "group": "Doplněk",
+              "allergens": ""
+            }
+          ]
+        },
+        {
+          "date": "2027-01-20",
+          "meals": [
+            {
+              "name": "Polévka",
+              "group": "Polévka",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd",
+              "group": "Oběd 1",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd 2",
+              "group": "Oběd 2",
+              "allergens": ""
+            },
+            {
+              "name": "Doplněk",
+              "group": "Doplněk",
+              "allergens": ""
+            }
+          ]
+        },
+        {
+          "date": "2027-01-21",
+          "meals": [
+            {
+              "name": "Polévka",
+              "group": "Polévka",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd",
+              "group": "Oběd 1",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd 2",
+              "group": "Oběd 2",
+              "allergens": ""
+            },
+            {
+              "name": "Doplněk",
+              "group": "Doplněk",
+              "allergens": ""
+            }
+          ]
+        },
+        {
+          "date": "2027-01-22",
+          "meals": [
+            {
+              "name": "Polévka",
+              "group": "Polévka",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd",
+              "group": "Oběd 1",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd 2",
+              "group": "Oběd 2",
+              "allergens": ""
+            },
+            {
+              "name": "Doplněk",
+              "group": "Doplněk",
+              "allergens": ""
+            }
+          ]
+        },
+        {
+          "date": "2027-01-25",
+          "meals": [
+            {
+              "name": "Polévka",
+              "group": "Polévka",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd",
+              "group": "Oběd 1",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd 2",
+              "group": "Oběd 2",
+              "allergens": ""
+            },
+            {
+              "name": "Doplněk",
+              "group": "Doplněk",
+              "allergens": ""
+            }
+          ]
+        },
+        {
+          "date": "2027-01-26",
+          "meals": [
+            {
+              "name": "Polévka",
+              "group": "Polévka",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd",
+              "group": "Oběd 1",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd 2",
+              "group": "Oběd 2",
+              "allergens": ""
+            },
+            {
+              "name": "Doplněk",
+              "group": "Doplněk",
+              "allergens": ""
+            }
+          ]
+        },
+        {
+          "date": "2027-01-27",
+          "meals": [
+            {
+              "name": "Polévka",
+              "group": "Polévka",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd",
+              "group": "Oběd 1",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd 2",
+              "group": "Oběd 2",
+              "allergens": ""
+            },
+            {
+              "name": "Doplněk",
+              "group": "Doplněk",
+              "allergens": ""
+            }
+          ]
+        },
+        {
+          "date": "2027-01-28",
+          "meals": [
+            {
+              "name": "Polévka",
+              "group": "Polévka",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd",
+              "group": "Oběd 1",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd 2",
+              "group": "Oběd 2",
+              "allergens": ""
+            },
+            {
+              "name": "Doplněk",
+              "group": "Doplněk",
+              "allergens": ""
+            }
+          ]
+        },
+        {
+          "date": "2027-01-29",
+          "meals": [
+            {
+              "name": "Polévka",
+              "group": "Polévka",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd",
+              "group": "Oběd 1",
+              "allergens": ""
+            },
+            {
+              "name": "Oběd 2",
+              "group": "Oběd 2",
+              "allergens": ""
+            },
+            {
+              "name": "Doplněk",
+              "group": "Doplněk",
+              "allergens": ""
+            }
+          ]
+        }
+      ],
+      "updated": 1798528147.766738
     }
   }
 }
