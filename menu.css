@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--ev-bg,#edf3f8);color:var(--ev-text,#17304f);font-family:var(--edu-admin-font,system-ui)}
-#menu-app{height:100dvh;padding:var(--menu-gap,16px);display:flex;flex-direction:column;gap:var(--menu-gap,16px)}
+#menu-app{height:100dvh;padding:var(--edu-output-frame,24px);display:flex;flex-direction:column;gap:var(--edu-content-footer-gap,var(--menu-gap,16px))}
 #menu-app>.edu-output-header{display:flex;align-items:center;flex:none;background:var(--ev-primary,#087f91);color:var(--ev-primary-text,#fff);border-radius:var(--ev-card-radius,20px)}
 .menu-identity{min-width:0;flex:1}
 #menu-clock{font-size:var(--edu-header-title);line-height:1.3;text-align:right;max-width:33%;margin:0}
@@ -17,7 +17,7 @@ html[data-output-mode=web] #menu-app{height:auto;max-width:1600px;margin:auto;pa
 html[data-output-mode=web] #menu-content{display:grid;gap:24px}
 @media(max-width:650px){html[data-output-mode=web] #menu-app{padding:12px;gap:12px}#menu-clock{display:none}}
 
-#menu-clock{font-size:var(--edu-header-title);line-height:1.4;white-space:nowrap;max-width:45%;align-self:center;font-weight:650}#menu-app>.edu-output-header{padding:var(--edu-header-padding,24px);gap:var(--menu-gap,16px)}
+#menu-clock{font-size:var(--edu-header-title);line-height:1.4;white-space:nowrap;max-width:45%;align-self:center;font-weight:650}#menu-app>.edu-output-header{gap:var(--edu-header-gap,var(--menu-gap,16px))}
 
 .menu-clock{text-align:right;flex:none;max-width:45%;font-variant-numeric:tabular-nums}.menu-clock #menu-clock{max-width:none;margin-top:.2em;font-size:var(--edu-header-title)}
 
@@ -29,8 +29,8 @@ html[data-output-mode=kiosk][data-kiosk-header=dark] .edu-meal-board:has(>.edu-m
 .edu-meal-board.menu-two-day-stack{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
 
 /* Small panels reserve the limited height for the menu itself. */
-html[data-meal-compact=true] #menu-app{padding:6px;gap:5px}
-html[data-meal-compact=true] #menu-app>.edu-output-header{padding:6px 9px;gap:7px}
+html[data-meal-compact=true] #menu-app{gap:var(--edu-content-footer-gap,5px)}
+
 html[data-meal-compact=true] .edu-meal-day-head{padding:.3em .55em}
 html[data-meal-compact=true] .edu-meal-day-body{padding:0 .55em .2em}
 html[data-meal-compact=true] .edu-meal-course{grid-template-columns:1.35em minmax(0,1fr);gap:.4em;padding:.2em 0}
@@ -39,13 +39,19 @@ html[data-meal-compact=true] .edu-meal-icon{width:1.35em;height:1.35em}
 html[data-output-mode=web] .edu-web-header{max-width:1440px!important;justify-content:flex-start!important;min-height:0!important;padding:clamp(16px,3vw,40px) clamp(16px,3vw,40px) 0!important}
 html[data-output-mode=web] .edu-web-header .edu-brand-logo{width:clamp(168px,22vw,260px)!important;height:auto!important;max-height:none!important}
 html[data-output-mode=web] .edu-web-header .edu-web-heading{display:none!important}
-html[data-output-mode=web] #menu-app{max-width:1440px;padding:0 clamp(16px,3vw,40px) clamp(16px,3vw,40px);gap:clamp(16px,2vw,24px)}
-html[data-output-mode=web] #menu-app>.edu-output-header{height:96px!important;min-height:96px!important;max-height:96px!important;padding:16px 20px!important;gap:20px!important}
-html[data-output-mode=web] #menu-app>.edu-output-header .edu-app-icon{width:56px!important;height:56px!important;flex:0 0 56px!important}
-html[data-output-mode=web] #menu-title{font-size:clamp(24px,3vw,32px)!important}
+html[data-output-mode=web] #menu-app{max-width:1440px;padding:0 var(--edu-output-frame,clamp(16px,3vw,40px)) var(--edu-output-frame,clamp(16px,3vw,40px));gap:var(--edu-content-footer-gap,clamp(16px,2vw,24px))}
+
+
+
 html[data-output-mode=web] #menu-content{height:auto;overflow:visible}
 html[data-output-mode=web] #menu-content .edu-meal-board{height:auto;min-height:0}
-@media(max-width:650px){html[data-output-mode=web] #menu-app>.edu-output-header{height:auto!important;min-height:72px!important;max-height:none!important;padding:12px!important}html[data-output-mode=web] #menu-app>.edu-output-header .edu-app-icon{width:44px!important;height:44px!important;flex-basis:44px!important}}
+@media(max-width:650px){}
 
 /* Keep the same logo-to-header gap as the other ordinary pages. */
 html[data-output-mode=web] .edu-web-header{margin-bottom:clamp(16px,2vw,24px)!important}
+
+/* The shared header owns the 12px space before content. Keep the separate
+   global content-to-footer distance without adding it below the header. */
+html[data-kiosk-app="menu"][data-output-mode] #menu-app{gap:0}
+html[data-kiosk-app="menu"][data-output-mode] #menu-source{margin-top:var(--edu-content-footer-gap,16px)}
+html[data-kiosk-app="menu"][data-output-mode] #message:not([hidden]){margin-bottom:var(--edu-header-following-gap,12px)}

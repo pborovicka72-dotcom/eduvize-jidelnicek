@@ -1,16 +1,11 @@
 'use strict';
 const published=document.documentElement.dataset.menuPublished==='true';
-const p=published?new URLSearchParams():new URLSearchParams(location.search),$=id=>document.getElementById(id);
+let p=published?new URLSearchParams():new URLSearchParams(location.search);const $=id=>document.getElementById(id);
 const nativePreviewHost=!published&&p.has('edu-menu-preview-viewport');
 if(published)document.documentElement.dataset.menuPublicBooted='true';
 let mode=published?'web':EduvizeOutputModes.mode();
 let publication=null,publicationSignal=null,publicationRun=0,outputRuntime=null;
-const ownedViewport=published&&window.frameElement?.dataset.eduMenuViewport==='1';
-function embeddedKiosk(){
- if(!published||window.parent===window)return false;
- try{return !!window.parent.EduvizeKioskCanonicalRuntime?.embeddedPresentationFor(window);}catch{return false;}
-}
-let viewportFrame=null,viewportHost=null;
+let previewPhysical=null;
 document.documentElement.dataset.outputMode=mode;
 let canteen=p.get('canteen')||'',provider=p.get('provider')||'strava',presentation='overview',days=p.get('presentation')==='day'?1:Math.max(1,Math.min(10,Number(p.get('days'))||5)),showAllergens=p.get('allergens')!=='0';
 let data=null,signature='',pending=false,anchor='',timer=null;
@@ -20,15 +15,19 @@ function publicationState(state,message='Načítám jídelníček…'){
  if(!published)return;
  document.documentElement.dataset.menuPublicPhase=state;
  const status=$('menu-public-status');
- if(state==='ready'||state==='viewport')document.documentElement.dataset.menuPublicReady=state;
+ if(state==='ready')document.documentElement.dataset.menuPublicReady=state;
  else delete document.documentElement.dataset.menuPublicReady;
- if(status){status.hidden=state==='ready'||state==='viewport';status.textContent=message;}
+ if(status){status.className=state==='error'?'edu-output-message edu-output-message--screen':'edu-output-loading edu-output-loading--screen';status.hidden=state==='ready';status.textContent=message;}
+ const app=$('menu-app');if(app)app.style.opacity=state==='ready'?'1':'0';
 }
-function previewState(state,message=''){
+function previewState(state,message='Načítám jídelníček…'){
  if(published)return;
- document.documentElement.dataset.menuPreviewPhase=state;
- if(state==='error')document.documentElement.dataset.menuPreviewError=message;
- else delete document.documentElement.dataset.menuPreviewError;
+ const html=document.documentElement,status=$('menu-preview-status'),app=$('menu-app');
+ html.dataset.menuPreviewPhase=state;
+ if(state==='error')html.dataset.menuPreviewError=message;
+ else delete html.dataset.menuPreviewError;
+ if(status){status.className=state==='error'?'edu-output-message edu-output-message--screen':'edu-output-loading edu-output-loading--screen';status.textContent=message;status.hidden=state==='ready';}
+ if(app){if(state==='ready')window.EduvizeOutputHeader?.applyNow?.();app.style.opacity=state==='ready'?'1':'0';}
 }
 function reportPreviewResult(result,error){
  if(published||p.get('preview')!=='1'||window.top===window)return;
@@ -38,14 +37,17 @@ function reportPreviewResult(result,error){
 function removePublicationMarkup(){
  $('menu-app')?.remove();document.querySelector('.edu-web-header')?.remove();
 }
-function mountPublicationMarkup(){
- if(document.documentElement.dataset.menuPublicBootError==='true')throw Error('Výstup jídelníčku se nepodařilo spustit. Obnovte stránku.');
+const MENU_MARKUP='<main id="menu-app"><header class="edu-output-header"><span class="edu-app-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 3v6m3-6v6m3-6v6M4 7h6v3a3 3 0 0 1-3 3v8m12-18c-4 3-4 8 0 9v9m0-18v9"/></svg></span><div class="menu-identity"><h1 id="menu-title" class="edu-header-title">Jídelníček</h1><p class="edu-header-meta" id="menu-subtitle"></p></div><div class="menu-clock" hidden><p id="menu-clock" class="edu-header-meta" hidden></p></div></header><p id="message" role="status" hidden></p><div id="menu-content"></div><footer id="menu-source" data-edu-source-details></footer></main>';
+function mountMenuMarkup(){
+ if(published&&document.documentElement.dataset.menuPublicBootError==='true')throw Error('Výstup jídelníčku se nepodařilo spustit. Obnovte stránku.');
  if(!$('menu-app')){
-  const template=$('menu-public-template');
-  if(!template?.content)throw Error('Šablona jídelníčku není dostupná. Obnovte stránku.');
-  document.body.insertBefore(template.content.cloneNode(true),$('menu-public-status'));
+  const template=document.createElement('template');
+  template.innerHTML=MENU_MARKUP;
+  document.body.insertBefore(template.content,document.getElementById(published?'menu-public-status':'menu-preview-status'));
  }
- window.EduvizeOutputIntegrity.applyMenuPublication();
+ $('menu-app').style.opacity='0';
+ if(published)window.EduvizeOutputIntegrity.applyMenuPublication();
+ updateClock();
 }
 function waitForPublicationStyles(){
  if(!publicationStyles){
@@ -66,11 +68,13 @@ const sentenceStart=text=>text==null?'':String(text).replace(/^(\s*)(\p{L})/u,(_
 const make=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=sentenceStart(text);if(cls)el.className=cls;return el;};
 function allDays(){return data.days.slice(0,days).map((day,index)=>EduvizeMealPresentation.prepareDay(day,index,data.today));}
 function geometry(){
- const fixed=published&&window.EduvizePublishedOutput?.metrics.geometry;
- const width=fixed?.width||innerWidth,height=fixed?.height||innerHeight;
- if(published){const app=$('menu-app'),fixedMode=mode!=='web';
+ const fixed=published?window.EduvizePublishedOutput?.metrics.geometry:previewPhysical;
+ const frame=window.frameElement;
+ const width=fixed?.width||Number(frame?.getAttribute('data-preview-width'))||innerWidth;
+ const height=fixed?.height||Number(frame?.getAttribute('data-preview-height'))||innerHeight;
+ if(fixed){const app=$('menu-app'),fixedMode=mode!=='web';
   app.style.width=fixedMode?width+'px':'';app.style.height=fixedMode?height+'px':'';
-  app.style.transformOrigin='top left';app.style.transform=fixedMode?'scale('+Math.min(innerWidth/width,innerHeight/height)+')':'';
+  app.style.transformOrigin='top left';app.style.transform=fixedMode?window.EduvizeNSPViewportFit.transform(innerWidth,innerHeight,width,height):'';
   document.body.style.overflow=fixedMode?'hidden':'';
  }
  const g=EduvizeSegmentProfile.resolve(width,height),profile=EduvizeMealBoard.profile(width,height,mode);
@@ -88,7 +92,7 @@ function geometry(){
  EduvizeOutputHeader.update();return profile;
 }
 function render(){
- if(viewportFrame||published&&!$('menu-app'))return;
+ if(published&&!$('menu-app'))return;
  if(!data)return;clearInterval(timer);const profile=geometry(),selected=allDays(),host=$('menu-content');
  if(mode==='kiosk'&&document.documentElement.dataset.kioskHeader==='dark'&&profile.horizontal===false&&innerWidth>=2400&&innerHeight>=1100){profile.first=4;profile.later=4;}
  $('menu-title').textContent='Jídelníček';$('menu-subtitle').textContent=p.get('name')||(provider==='icanteen'&&canteen.startsWith('https://')?'Jídelna iCanteen':'Jídelna '+canteen);
@@ -138,7 +142,7 @@ function render(){
 
 }
 async function load(){
- if(nativePreviewHost||pending||viewportFrame||published&&(!publication||publicationSignal?.aborted))return;pending=true;previewState('loading');
+ if(pending||published&&(!publication||publicationSignal?.aborted))return;pending=true;if(!published&&!data&&document.documentElement.dataset.menuPreviewPhase!=='loading')previewState('loading');
  const run=publicationRun;
  try{let envelope;
   if(published){const client=EduvizeOutputClient.create({origin:location.origin,signal:publicationSignal,fetch:(url,options)=>fetch(url,{...options,credentials:'omit'})});envelope=await client.getPublicData(publication.id);}
@@ -146,7 +150,8 @@ async function load(){
   if(published&&(run!==publicationRun||publicationSignal?.aborted))return;
   const result=published?envelope.data:envelope;
   if(published&&(envelope.schemaVersion!==1||typeof envelope.stale!=='boolean'||envelope.complete!==true||result?.provider!==provider||result?.canteen!==canteen||!Array.isArray(result.days)))throw Error('Neplatná data jídelníčku.');
-  if(published){await waitForPublicationStyles();await new Promise(resolve=>requestAnimationFrame(resolve));if(run!==publicationRun||publicationSignal?.aborted)return;mountPublicationMarkup();}
+  await waitForPublicationStyles();
+  if(published){if(run!==publicationRun||publicationSignal?.aborted)return;mountMenuMarkup();}
   $('message').textContent=result.stale?result.warning:'';$('message').hidden=!result.stale;
   const next=JSON.stringify([result.days,result.today]);data=result;
   const changed=next!==signature;signature=next;
@@ -155,33 +160,10 @@ async function load(){
   const link=make('a','Zdroj: '+sourceLabel);if(!published||EduvizeOutputModes.isInteractive()){link.href=data.source;link.target='_self';}else{link.setAttribute('aria-disabled','true');link.tabIndex=-1;}const source=make('span','','menu-source-details edu-footer-source');source.setAttribute('data-edu-source-details','');source.append(link);const updated=make('span','Aktualizováno '+new Intl.DateTimeFormat('cs-CZ',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Prague'}).format(new Date(data.updated*1000)),'menu-updated edu-footer-meta');updated.setAttribute('data-edu-source-details','');const footer=$('menu-source'),nav=footer.querySelector('.edu-pagination');footer.removeAttribute('data-edu-source-details');footer.replaceChildren(source);if(nav)footer.append(nav);footer.append(updated);
   if(changed||published&&!document.documentElement.dataset.menuPublicReady)render();
   if(!published){previewState('ready');reportPreviewResult(result);}
-  if(published){EduvizeOutputHeader.update();publicationState('ready');}
- }catch(error){if(published&&(run!==publicationRun||publicationSignal?.aborted))return;if(published&&[401,403,404,410].includes(error.status)){clearPublication(error);return;}if(published&&!document.documentElement.dataset.menuPublicReady){removePublicationMarkup();publicationState('error',error.message);}else{$('message').hidden=false;$('message').textContent=error.message;if(!published){previewState('error',error.message);reportPreviewResult(null,error.message);}}}finally{if(!published||run===publicationRun)pending=false;}
+  if(published){EduvizeOutputHeader.applyNow();publicationState('ready');}
+ }catch(error){if(published&&(run!==publicationRun||publicationSignal?.aborted))return;if(published&&[401,403,404,410].includes(error.status)){clearPublication(error);return;}if(published&&!document.documentElement.dataset.menuPublicReady){removePublicationMarkup();publicationState('error',error.message);}else{$('message').hidden=false;$('message').textContent=error.message;if(!published){if(data)previewState('ready');else{previewState('error',error.message);reportPreviewResult(null,error.message);}}}}finally{if(!published||run===publicationRun)pending=false;}
 }
-let resizeFrame;addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(render);});
-document.fonts?.ready.then(()=>{if(data)render();});
-function removeViewport(){
- if(viewportFrame){window.EduvizePreviewViewport?.unmount(viewportFrame);viewportHost.remove();viewportFrame=null;viewportHost=null;}
- const app=$('menu-app');if(app)app.style.display='';
-}
-function viewportError(message){
- if(published){publicationState('error',message);return;}
- removeViewport();$('message').hidden=false;$('message').textContent=message;
-}
-function mountViewport(url,width,height){
- if(!window.EduvizePreviewViewport)throw Error('Výstupní viewport není dostupný.');
- if(!viewportFrame){viewportHost=document.createElement('div');viewportHost.style.cssText='position:fixed;inset:0;overflow:hidden;visibility:hidden';
-  viewportFrame=document.createElement('iframe');viewportFrame.title='Jídelníček';viewportFrame.dataset.eduMenuViewport='1';viewportFrame.src=url;
-  const frame=viewportFrame;frame.addEventListener('load',()=>{if(!frame.isConnected)return;let html,doc;try{doc=frame.contentDocument;html=doc?.documentElement}catch{}if(!html){viewportError('Jídelníček se nepodařilo načíst.');return}const ready=()=>{if(!frame.isConnected||frame.contentDocument!==doc)return;const phase=published?html.dataset.menuPublicPhase:html.dataset.menuPreviewPhase;if(phase==='ready'){observer.disconnect();viewportHost.style.visibility='visible';publicationState('viewport')}else if(phase==='error'){observer.disconnect();const error=published?doc.getElementById('menu-public-status')?.textContent:html.dataset.menuPreviewError;viewportError(error||'Jídelníček se nepodařilo načíst.')}};const observer=new MutationObserver(ready);observer.observe(html,{attributes:true,attributeFilter:[published?'data-menu-public-phase':'data-menu-preview-phase']});ready()});
-  viewportHost.append(viewportFrame);document.body.append(viewportHost);
- }
- const app=$('menu-app');if(app)app.style.display='none';document.body.style.overflow='hidden';
- window.EduvizePreviewViewport.mount(viewportFrame,{host:viewportHost,width,height,aspect:false});
-}
-function fixedViewport(snapshot,metrics){
- const url=new URL('published.html',location.href);url.search='';url.hash='';url.searchParams.set('edu-output',snapshot.id);
- mountViewport(url.href,metrics.geometry.width,metrics.geometry.height);if(viewportHost.style.visibility==='visible')publicationState('viewport');
-}
+let resizeFrame;addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{if(data)render();});});
 function nativePreviewViewport(){
  const keys=['edu-menu-preview-viewport','edu-menu-preview-width','edu-menu-preview-height'];
  if(p.get(keys[0])!=='1'||p.get('preview')!=='1'||p.get('ev_inner')!=='1'||p.has('edu-output')||!['nsp','kiosk'].includes(mode))throw Error('Neplatná adresa náhledu jídelníčku. Otevřete náhled z konfigurace.');
@@ -192,11 +174,14 @@ function nativePreviewViewport(){
   const rect=window.EduvizeNSPLayouts?.layouts?.[orientation]?.[style]?.[block-1];
   if(!rect||rect[0]!==width||rect[1]!==height)throw Error('Náhled neodpovídá vybranému segmentu.');
  }else if(width<240||height<240)throw Error('Neplatné rozměry kiosku.');
- const url=new URL(location.href);for(const key of keys)url.searchParams.delete(key);url.searchParams.set('ev_inner','1');
- document.title='Náhled Jídelníčku';mountViewport(url.href,width,height);
+ const geometry=EduvizeSegmentProfile.resolve(width,height),header=EduvizeSegmentProfile.header(geometry,mode);
+ const text=typeof EduvizeSegmentProfile.textFor==='function'?EduvizeSegmentProfile.textFor(geometry,mode,'menu',false):EduvizeSegmentProfile.text(geometry,mode);
+ window.EduvizeMenuPreviewMetrics=Object.freeze({geometry,header,text});
+ document.title='Náhled Jídelníčku';
+ return {width,height};
 }
 function clearPublication(){
- removeViewport();publicationRun++;publication=null;data=null;signature='';clearInterval(timer);
+ publicationRun++;publication=null;data=null;signature='';clearInterval(timer);
  removePublicationMarkup();publicationState('error','Tento výstup není dostupný.');
 }
 function validPublishedMenuSource(provider,source){
@@ -206,46 +191,35 @@ function validPublishedMenuSource(provider,source){
  try{const u=new URL(source);return u.protocol==='https:'&&!!u.hostname&&u.hostname.includes('.')&&!u.username&&!u.password&&!u.search&&!u.hash&&(!u.port||u.port==='443')}catch{return false}
 }
 if(nativePreviewHost){
- try{nativePreviewViewport();}catch(error){viewportError(error.message);}
+ try{previewPhysical=nativePreviewViewport();mountMenuMarkup();load();}catch(error){previewState('error',error.message);reportPreviewResult(null,error.message);}
 }else if(published){
  try{outputRuntime=EduvizeOutputRuntime.start({appId:'menu',clear:clearPublication,
   render:async(snapshot,metrics,context)=>{
    const v=snapshot.payload;
    if(!validPublishedMenuSource(v?.provider,v?.canteen)||typeof v.name!=='string'||v.name.length>120||/[\x00-\x1f]/.test(v.name)||!['day','overview'].includes(v.presentation)||!Number.isInteger(v.days)||(v.presentation==='day'?v.days!==1:![1,3,5,10].includes(v.days))||typeof v.allergens!=='boolean'||typeof v.showTime!=='boolean')throw Error('Neplatné nastavení jídelníčku.');
-   removePublicationMarkup();publicationState('loading');
+   if(document.documentElement.dataset.menuPublicPhase!=='loading'){removePublicationMarkup();publicationState('loading');}
    publicationRun++;publication=snapshot;publicationSignal=context.signal;
    mode=snapshot.presentation.mode;provider=v.provider;canteen=v.canteen;presentation='overview';days=v.days;showAllergens=v.allergens;
    p.set('name',v.name);p.set('showTime',v.showTime?'1':'0');signature='';pending=false;
    document.documentElement.dataset.outputMode=mode;
    if(window.EduvizeOutputIntegrity?.menuPublication!=='verified-snapshot-v1'||typeof window.EduvizeOutputIntegrity.applyMenuPublication!=='function')throw Error('Společný vzhled výstupu není připravený. Obnovte stránku.');
-   if(mode!=='web'&&!ownedViewport&&!embeddedKiosk()){fixedViewport(snapshot,metrics);return;}
-   removeViewport();void load();
+   void load();
   },onError:()=>{if(!document.documentElement.dataset.menuPublicReady){removePublicationMarkup();publicationState('error','Jídelníček nyní není dostupný.');}}
  });}catch{clearPublication();}
-}else{geometry();load();}
-// Segment selection changes only the preview geometry; keep the loaded menu data.
-if(!published&&!nativePreviewHost)window.addEventListener('message',event=>{
- if(event.source!==window.parent||event.origin!==location.origin||event.data?.type!=='eduvize-menu-preview-segment')return;
- let next;try{next=new URL(event.data.url)}catch{return}
- if(next.origin!==location.origin||next.pathname!==location.pathname||next.searchParams.get('preview')!=='1'||next.searchParams.get('viewMode')!=='nsp'||mode!=='nsp')return;
- for(const key of ['provider','canteen','name','days','allergens','showTime','presentation','interaction','paging'])if(next.searchParams.get(key)!==p.get(key))return;
- history.replaceState(null,'',next.href);
- for(const key of ['segment_orientation','segment_style','segment_block','orientation','style','block']){
-  if(next.searchParams.has(key))p.set(key,next.searchParams.get(key));else p.delete(key);
- }
- requestAnimationFrame(()=>{geometry();render();});
+}else{mountMenuMarkup();geometry();load();}
+// The shared preview context changes presentation without reloading menu data.
+if(!published)window.addEventListener('eduvize-preview-presentation-change',()=>{
+ p=new URLSearchParams(location.search);
+ if(data)render();
 });
-setInterval(load,300000);
+if(published&&window.EduvizeRefreshPolicy)window.EduvizeRefreshPolicy.every('menu',load,300000);else setInterval(load,300000);
 
 // The header displays the optional clock; each menu card already shows its date.
-(function(){
- function clock(){
-  const node=$('menu-clock');if(!node)return;
-  const visible=p.get('showTime')==='1';
-  node.hidden=!visible;node.parentElement.hidden=!visible;
-  if(visible)node.textContent=new Intl.DateTimeFormat('cs-CZ',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Prague'}).format(new Date());
- }
- clock();setInterval(clock,1000);
- addEventListener('resize',()=>requestAnimationFrame(()=>EduvizeOutputHeader.update()));
- document.fonts?.ready.then(()=>EduvizeOutputHeader.update());
-})();
+function updateClock(){
+ const node=$('menu-clock');if(!node)return;
+ const visible=p.get('showTime')==='1';
+ node.hidden=!visible;node.parentElement.hidden=!visible;
+ if(visible)node.textContent=new Intl.DateTimeFormat('cs-CZ',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Prague'}).format(new Date());
+}
+setInterval(updateClock,1000);
+addEventListener('resize',()=>requestAnimationFrame(()=>EduvizeOutputHeader.update()));
